@@ -4,6 +4,7 @@ import android.content.Context
 import org.json.JSONObject
 import java.io.File
 import java.math.BigDecimal
+import java.net.URI
 
 enum class MinaNetwork(val cli: String) { DEVNET("devnet"), MAINNET("mainnet") }
 
@@ -26,6 +27,8 @@ data class NodeProfile(
     val restore: Boolean = true,
     val restoreTimeoutSeconds: Int = 60,
     val allowWorkerControl: Boolean = false,
+    val peerListUrl: String = "",
+    val peersDiscovery: Boolean = true,
 ) {
     fun validate(hasKey: Boolean) {
         requireUi(!producer || hasKey, R.string.error_import_key)
@@ -42,6 +45,12 @@ data class NodeProfile(
         requireUi(checkpointSeconds in 60..86400, R.string.error_checkpoint_interval)
         requireUi(snarkerBlockFirstLead in 0..4200, R.string.error_block_first)
         requireUi(maxPeers in 1..1000, R.string.error_peers)
+        requireUi(peerListUrl.isBlank() || runCatching {
+            val uri = URI(peerListUrl.trim())
+            uri.scheme in listOf("https", "http") && !uri.host.isNullOrBlank() &&
+                uri.rawUserInfo == null && uri.rawFragment == null &&
+                (uri.port == -1 || uri.port in 1..65535)
+        }.getOrDefault(false), R.string.error_peer_list_url)
         requireUi(libp2pPort in 1024..65535 && libp2pPort != NodeApi.PORT, R.string.error_p2p_port, NodeApi.PORT)
         requireUi(logLevel in listOf("error", "warn", "info", "debug", "trace"), R.string.error_log_level)
         requireUi(restoreTimeoutSeconds in 1..300, R.string.error_restore_timeout)
@@ -56,6 +65,8 @@ data class NodeProfile(
         if (!persistence) add("--no-frontier-store")
         else if (!restore) add("--frontier-store-no-restore")
         if (allowWorkerControl) add("--allow-worker-control")
+        if (peerListUrl.isNotBlank()) addAll(listOf("--peer-list-url", peerListUrl.trim()))
+        if (!peersDiscovery) add("--no-peers-discovery")
         if (producer) {
             addAll(listOf("--producer-key", requireNotNull(key).absolutePath, "--block-inject-delay-ms", blockInjectDelayMs.toString()))
             if (coinbaseReceiver.isNotBlank()) addAll(listOf("--coinbase-receiver", coinbaseReceiver))
@@ -72,6 +83,7 @@ data class NodeProfile(
         .put("maxPeers", maxPeers).put("libp2pPort", libp2pPort).put("logLevel", logLevel)
         .put("persistence", persistence).put("restore", restore).put("restoreTimeoutSeconds", restoreTimeoutSeconds)
         .put("allowWorkerControl", allowWorkerControl)
+        .put("peerListUrl", peerListUrl).put("peersDiscovery", peersDiscovery)
 
     companion object {
         private fun validPublicKey(value: String) = value.matches(Regex("B62[1-9A-HJ-NP-Za-km-z]{40,60}"))
@@ -83,7 +95,8 @@ data class NodeProfile(
             blockInjectDelayMs = json.optLong("blockInjectDelayMs", 1000), snarkerBlockFirstLead = json.optInt("snarkerBlockFirstLead", 420),
             maxPeers = json.optInt("maxPeers", 100), libp2pPort = json.optInt("libp2pPort", 8303), logLevel = json.optString("logLevel", "info"),
             persistence = json.optBoolean("persistence", true), restore = json.optBoolean("restore", true),
-            restoreTimeoutSeconds = json.optInt("restoreTimeoutSeconds", 60), allowWorkerControl = json.optBoolean("allowWorkerControl"))
+            restoreTimeoutSeconds = json.optInt("restoreTimeoutSeconds", 60), allowWorkerControl = json.optBoolean("allowWorkerControl"),
+            peerListUrl = json.optString("peerListUrl", ""), peersDiscovery = json.optBoolean("peersDiscovery", true))
     }
 }
 

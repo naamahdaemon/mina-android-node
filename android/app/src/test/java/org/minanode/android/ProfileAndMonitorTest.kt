@@ -8,6 +8,31 @@ import org.junit.Test
 class ProfileAndMonitorTest {
     private val publicKey = "B62" + "a".repeat(52)
 
+    @Test fun peerSettingsRoundTripAndReachTheNode() {
+        val url = "https://bootnodes.minaprotocol.com/networks/mainnet.txt"
+        val profile = NodeProfile(MinaNetwork.MAINNET, peerListUrl = url, peersDiscovery = false)
+        val loaded = NodeProfile.fromJson(profile.network, JSONObject(profile.toJson().toString()))
+        assertEquals(profile, loaded)
+        loaded.validate(false)
+        val args = loaded.arguments(File("work"), null)
+        assertEquals(url, args[args.indexOf("--peer-list-url") + 1])
+        assertTrue(args.contains("--no-peers-discovery"))
+        val defaults = NodeProfile.fromJson(MinaNetwork.DEVNET, JSONObject("{}"))
+        assertEquals("", defaults.peerListUrl)
+        assertTrue(defaults.peersDiscovery)
+        assertFalse(defaults.arguments(File("work"), null).contains("--peer-list-url"))
+        assertFalse(defaults.arguments(File("work"), null).contains("--no-peers-discovery"))
+    }
+
+    @Test fun validatesPeerListUrlsBeforeLaunch() {
+        for (url in listOf("", "  ", "https://example.org/peers.txt", "http://127.0.0.1:8080/peers")) {
+            NodeProfile(peerListUrl = url).validate(false)
+        }
+        for (url in listOf("file:///tmp/peers", "https://", "https://user:password@example.org/", "https://example.org/#fragment", "https://example.org:70000/", "https://bad host/", "--help")) {
+            assertTrue(url, runCatching { NodeProfile(peerListUrl = url).validate(false) }.isFailure)
+        }
+    }
+
     @Test fun oldProfilesKeepTheirValuesAndAcquireCompatibleDefaults() {
         val loaded = NodeProfile.fromJson(MinaNetwork.MAINNET, JSONObject("""{"producer":true,"checkpointSeconds":600,"slowNetwork":true}"""))
         assertTrue(loaded.producer)
