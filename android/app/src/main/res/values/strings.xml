@@ -69,6 +69,13 @@
     <string name="worker_control">Control the worker from the dashboard</string>
     <string name="worker_control_help">Allow the local dashboard to start, stop and change the worker fee. Saved worker settings can restart it on launch.</string>
     <string name="network">Network</string>
+    <string name="peers_settings">Peers</string>
+    <string name="peer_list_url">Peer list URL (optional)</string>
+    <string name="peer_list_url_help">HTTP(S) list of bootstrap peers for this network. Replaces built-in bootstrap addresses. Leave empty to use built-in addresses. Save and restart the node to apply.</string>
+    <string name="peer_list_mainnet">Use Mina mainnet bootnodes list</string>
+    <string name="peers_discovery">Discover additional peers</string>
+    <string name="peers_discovery_help">Keep enabled to discover peers beyond the bootstrap list. The maximum is a connection limit, not a guaranteed peer count.</string>
+    <string name="error_peer_list_url">Enter a valid HTTP(S) peer list URL without credentials or a fragment, or leave it empty.</string>
     <string name="max_peers">Maximum connected peers</string>
     <string name="p2p_port">libp2p TCP port</string>
     <string name="local_api">API and dashboard: 127.0.0.1:%1$s.</string>

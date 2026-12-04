@@ -69,6 +69,13 @@
     <string name="worker_control">Piloter le worker depuis le dashboard</string>
     <string name="worker_control_help">Autorise le dashboard local à démarrer, arrêter et modifier les frais du worker. Ses réglages sauvegardés peuvent le relancer au démarrage.</string>
     <string name="network">Réseau</string>
+    <string name="peers_settings">Pairs / Peers</string>
+    <string name="peer_list_url">URL de la liste de pairs (facultative)</string>
+    <string name="peer_list_url_help">Liste HTTP(S) des pairs de démarrage de ce réseau. Remplace les adresses intégrées. Laisser vide pour utiliser les adresses intégrées. Enregistrer et redémarrer le nœud pour appliquer.</string>
+    <string name="peer_list_mainnet">Utiliser la liste de bootnodes Mina mainnet</string>
+    <string name="peers_discovery">Découvrir des pairs supplémentaires</string>
+    <string name="peers_discovery_help">Garder cette option activée pour découvrir des pairs au-delà de la liste de démarrage. Le maximum est une limite de connexions, pas un nombre garanti de pairs.</string>
+    <string name="error_peer_list_url">Saisir une URL HTTP(S) valide sans identifiants ni fragment, ou laisser le champ vide.</string>
     <string name="max_peers">Nombre maximal de pairs</string>
     <string name="p2p_port">Port TCP libp2p</string>
     <string name="local_api">API et dashboard : 127.0.0.1:%1$s.</string>
