@@ -65,7 +65,22 @@ fun ProfileEditor(profile: NodeProfile, enabled: Boolean, hasKey: Boolean,
             Row { Checkbox(profile.allowWorkerControl, { onChange(profile.copy(allowWorkerControl = it)) }, enabled = enabled); Text(stringResource(R.string.worker_control), Modifier.padding(top = 12.dp)) }
             Text(stringResource(R.string.worker_control_help), style = MaterialTheme.typography.bodySmall)
             HorizontalDivider()
-            Text(stringResource(R.string.network), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.peers_settings), style = MaterialTheme.typography.titleMedium)
+            OutlinedTextField(profile.peerListUrl, { onChange(profile.copy(peerListUrl = it.trim())) },
+                label = { Text(stringResource(R.string.peer_list_url)) },
+                supportingText = { Text(stringResource(R.string.peer_list_url_help)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                enabled = enabled, modifier = Modifier.fillMaxWidth(), singleLine = true)
+            if (profile.network == MinaNetwork.MAINNET) {
+                TextButton(enabled = enabled, onClick = {
+                    onChange(profile.copy(peerListUrl = "https://bootnodes.minaprotocol.com/networks/mainnet.txt"))
+                }) { Text(stringResource(R.string.peer_list_mainnet)) }
+            }
+            Row {
+                Checkbox(profile.peersDiscovery, { onChange(profile.copy(peersDiscovery = it)) }, enabled = enabled)
+                Text(stringResource(R.string.peers_discovery), Modifier.padding(top = 12.dp))
+            }
+            Text(stringResource(R.string.peers_discovery_help), style = MaterialTheme.typography.bodySmall)
             NumberSetting(stringResource(R.string.max_peers), profile.maxPeers.toLong(), enabled) {
                 onChange(profile.copy(maxPeers = it.toIntOrNullSafe()))
             }
