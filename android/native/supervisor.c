@@ -11,6 +11,7 @@
 #include <time.h>
 #include <unistd.h>
 #include <stdint.h>
+#include "ledger_recovery.h"
 
 static void wipe(unsigned char *bytes, size_t len) {
     volatile unsigned char *p = bytes;
@@ -43,6 +44,17 @@ int main(int argc, char **argv) {
         | ((uint32_t)frame[2] << 16) | ((uint32_t)frame[3] << 24);
     if (len > 16384 || transfer_all(STDIN_FILENO, frame + 4, len, 0) != 0) {
         wipe(frame, sizeof(frame)); return 65;
+    }
+    // Only the Android app launch protocol enables recovery. Authenticate the
+    // complete credential frame first; no filesystem change on rejected input.
+    const char *work = NULL;
+    int android_launch = 0;
+    for (int i = 2; i < argc; i++) {
+        if (strcmp(argv[i], "--android-credentials-stdin") == 0) android_launch = 1;
+        if (strcmp(argv[i], "--work-dir") == 0 && i + 1 < argc) work = argv[++i];
+    }
+    if (android_launch && (!work || recover_ledger_accounts(work) != 0)) {
+        wipe(frame, sizeof(frame)); return 73;
     }
     int secret_pipe[2];
     if (pipe(secret_pipe) != 0) { wipe(frame, sizeof(frame)); return 71; }
