@@ -13,7 +13,11 @@ plugins {
 
 android {
     namespace = "org.minanode.android"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
     ndkVersion = (JsonSlurper().parse(rootProject.file("../upstream.json")) as Map<*, *>)["ndk"] as String
     defaultConfig {
         applicationId = "org.minanode.android"
