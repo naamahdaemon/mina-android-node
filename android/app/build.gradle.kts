@@ -13,7 +13,11 @@ plugins {
 
 android {
     namespace = "org.minanode.android"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
     ndkVersion = (JsonSlurper().parse(rootProject.file("../upstream.json")) as Map<*, *>)["ndk"] as String
     defaultConfig {
         applicationId = "org.minanode.android"
@@ -57,7 +61,7 @@ androidComponents {
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 
 dependencies {
-    implementation(platform("androidx.compose:compose-bom:2026.09.00"))
+    implementation(platform("androidx.compose:compose-bom:2026.11.01"))
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.ui:ui")
