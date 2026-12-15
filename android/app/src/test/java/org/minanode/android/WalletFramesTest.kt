@@ -7,6 +7,30 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class WalletFramesTest {
+    @Test fun importPasswordPolicyCountsUnicodeCharactersAndValidatesPrivateSyntax() {
+        assertFalse(WalletFrames.validPassword("too short"))
+        assertFalse(WalletFrames.validPassword("😀".repeat(6)))
+        assertTrue(WalletFrames.validPassword("une phrase sûre et unique"))
+        assertFalse(WalletFrames.validPassword("x".repeat(4097)))
+        assertTrue(WalletFrames.validPrivate("EK" + "a".repeat(50)))
+        assertFalse(WalletFrames.validPrivate("EK" + "0".repeat(50)))
+        assertFalse(WalletFrames.validPrivate("B62" + "a".repeat(50)))
+    }
+    @Test fun pipeWriterFramesAndErasesSecretsEvenWhenWritingFails() {
+        val value = "  mot de passe é  "
+        val chars = value.toCharArray()
+        val output = java.io.ByteArrayOutputStream()
+        WalletFrames.write(output, chars, 16384)
+        assertArrayEquals(value.toByteArray(), WalletFrames.read(ByteArrayInputStream(output.toByteArray()), 16384))
+        assertTrue(chars.all { it == '\u0000' })
+        val failed = "secret input".toCharArray()
+        val broken = object : java.io.OutputStream() { override fun write(value: Int) { throw java.io.IOException("unavailable") } }
+        assertTrue(runCatching { WalletFrames.write(broken, failed, 128) }.isFailure)
+        assertTrue(failed.all { it == '\u0000' })
+        val oversized = "x".repeat(129).toCharArray()
+        assertTrue(runCatching { WalletFrames.write(output, oversized, 128) }.isFailure)
+        assertTrue(oversized.all { it == '\u0000' })
+    }
     private fun frame(bytes: ByteArray) = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putInt(bytes.size).array() + bytes
     @Test fun readsBoundedFramesWithoutMixingTheTwoValues() {
         val public = ("B62" + "a".repeat(52)).toByteArray()

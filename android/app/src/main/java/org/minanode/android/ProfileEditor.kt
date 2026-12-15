@@ -14,7 +14,8 @@ import androidx.compose.ui.text.input.KeyboardType
 @Composable
 fun ProfileEditor(profile: NodeProfile, enabled: Boolean, hasKey: Boolean,
     onChange: (NodeProfile) -> Unit, onNetwork: (MinaNetwork) -> Unit,
-    onImport: () -> Unit, onGenerate: () -> Unit, onRemove: () -> Unit, onSave: () -> Unit) {
+    onImport: () -> Unit, onImportPrivate: () -> Unit, onExport: () -> Unit,
+    onGenerate: () -> Unit, onRemove: () -> Unit, onSave: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.node_profile), style = MaterialTheme.typography.titleLarge)
@@ -28,9 +29,13 @@ fun ProfileEditor(profile: NodeProfile, enabled: Boolean, hasKey: Boolean,
             Text(stringResource(R.string.networks_separate), style = MaterialTheme.typography.bodySmall)
             Row { Checkbox(profile.producer, { onChange(profile.copy(producer = it)) }, enabled = enabled); Text(stringResource(R.string.produce_blocks), Modifier.padding(top = 12.dp)) }
             Text(if (hasKey) stringResource(R.string.key_present) else stringResource(R.string.key_absent))
-            Row {
-                TextButton(enabled = enabled, onClick = onImport) { Text(if (hasKey) stringResource(R.string.replace_key) else stringResource(R.string.import_key)) }
-                if (hasKey) TextButton(enabled = enabled, onClick = onRemove) { Text(stringResource(R.string.remove_key)) }
+            Column(Modifier.fillMaxWidth()) {
+                TextButton(enabled = enabled, onClick = onImport, modifier = Modifier.fillMaxWidth()) { Text(if (hasKey) stringResource(R.string.replace_key) else stringResource(R.string.import_key)) }
+                TextButton(enabled = enabled, onClick = onImportPrivate, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.import_private_key)) }
+                if (hasKey) {
+                    TextButton(enabled = enabled, onClick = onExport, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.export_key_file)) }
+                    TextButton(enabled = enabled, onClick = onRemove, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.remove_key)) }
+                }
             }
             if (profile.producer) OutlinedButton(enabled = enabled, onClick = onGenerate) { Text(stringResource(R.string.wallet_generate_button)) }
             Text(stringResource(R.string.password_each_start), style = MaterialTheme.typography.bodySmall)

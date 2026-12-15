@@ -1,6 +1,6 @@
 # Privacy policy — MinAndroid / Mina Android Node
 
-Last updated: 20 November 2026
+Last updated: 15 December 2026
 
 This policy covers **MinAndroid**, also called **Mina Android Node** or **Mina Node**, Android package **org.minanode.android**, maintained by **NaamahDaemon**. It covers the Android application and the Mina Rust node bundled with it.
 
@@ -26,6 +26,8 @@ These files are held in application-private storage. The manifest disables Andro
 A producer-key password is used locally to unlock the key for the running native node; it is not saved as a reusable application preference or sent to the maintainer. The running node necessarily holds unlocked signing material in memory. Suspending the process retains that memory; suspension is not the same as locking or terminating the node. Stop the node to end that running process.
 
 The key-generation flow can display the newly generated private key once and lets you explicitly copy it. Copying puts it into the Android clipboard. Private-key clips are marked sensitive, and the app attempts to clear its own clip after about one minute while its process remains available. This cannot revoke a copy already read or pasted elsewhere. You control where you save encrypted exports; protect both the file and its password. The app does not send private keys or passwords as Mina network messages.
+
+The private-key import flow accepts an existing Mina private key in a masked input. It uses the key and a new confirmed password locally to create the standard password-encrypted Mina file, then adds Android Keystore protection to the configured copy. Plaintext input is not saved or redisplayed; temporary buffers are cleared on completion, cancellation or leaving the flow, as far as managed memory permits. Private input travels through process pipes rather than command-line arguments or environment variables. Pasting may expose a key to clipboard history or the keyboard; the app warns about this and does not automatically read or clear clipboard content from another app. Exporting a configured key exports the original password-encrypted Mina JSON, never its plaintext secret.
 
 ## Network communication and public blockchain information
 

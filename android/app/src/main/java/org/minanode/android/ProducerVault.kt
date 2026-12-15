@@ -52,15 +52,27 @@ class ProducerVault(private val context: Context) {
         try { stream.write(wrapped); target.finishWrite(stream) } catch (error: Exception) { target.failWrite(stream); throw error }
     }
 
-    /** This temporary file is still password-encrypted Mina JSON, never plaintext key material. */
-    fun materialize(network: MinaNetwork): File {
-        val bytes = file(network).readBytes()
+    private fun encryptedJson(network: MinaNetwork): ByteArray {
+        val source = file(network)
+        requireUi(source.length() in 30..65565, R.string.error_vault)
+        val bytes = source.readBytes()
         val size = bytes[0].toInt() and 255
         requireUi(size == 12 && bytes.size > 29, R.string.error_vault)
         val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply {
             init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, bytes.copyOfRange(1, 1 + size)))
         }
-        val encryptedMinaFile = cipher.doFinal(bytes, 1 + size, bytes.size - 1 - size)
+        return cipher.doFinal(bytes, 1 + size, bytes.size - 1 - size)
+    }
+
+    /** Exports Mina's original password-encrypted JSON, never its plaintext key. */
+    fun exportEncrypted(network: MinaNetwork, output: java.io.OutputStream) {
+        val bytes = encryptedJson(network)
+        try { output.write(bytes) } finally { bytes.fill(0) }
+    }
+
+    /** This temporary file is still password-encrypted Mina JSON, never plaintext key material. */
+    fun materialize(network: MinaNetwork): File {
+        val encryptedMinaFile = encryptedJson(network)
         return try {
             File.createTempFile("producer-", ".json", context.cacheDir).apply {
                 setReadable(false, false); setWritable(false, false)

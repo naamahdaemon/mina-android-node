@@ -20,6 +20,25 @@ class GeneratedWallet(val publicKey: String, private var secret: CharArray?, val
 
 object WalletFrames {
     private const val ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+    fun validPrivate(value: CharSequence) = value.length in 40..128 && value[0] == 'E' && value[1] == 'K' && value.all { it in ALPHABET }
+    fun validPassword(value: CharSequence) = value.length <= 4096 && Character.codePointCount(value, 0, value.length) >= 12
+    /** Ownership transfers to the pipe writer, including on encoding/write errors. */
+    fun write(output: java.io.OutputStream, chars: CharArray, max: Int) {
+        var encoded: java.nio.ByteBuffer? = null
+        var bytes: ByteArray? = null
+        try {
+            val buffer = Charsets.UTF_8.encode(CharBuffer.wrap(chars))
+            encoded = buffer
+            val payload = ByteArray(buffer.remaining()).also { buffer.get(it) }
+            bytes = payload
+            require(payload.size in 1..max)
+            output.write(ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putInt(payload.size).array())
+            output.write(payload)
+        } finally {
+            chars.fill('\u0000'); bytes?.fill(0)
+            encoded?.let { if (it.hasArray()) it.array().fill(0) }
+        }
+    }
     fun read(input: InputStream, max: Int): ByteArray {
         val header = input.readNBytes(4)
         require(header.size == 4)
@@ -37,8 +56,8 @@ object WalletFrames {
     fun validPublic(value: String) = value.startsWith("B62") && value.length in 40..128 && value.all { it in ALPHABET }
 }
 
-class NativeWalletGenerator(private val context: Context, val network: MinaNetwork) {
-    private val root = File(context.noBackupFilesDir, "generated-wallets/${network.cli}").apply { mkdirs() }
+class NativeWalletGenerator(private val context: Context, val network: MinaNetwork, private val importing: Boolean = false) {
+    private val root = File(context.noBackupFilesDir, "${if (importing) "imported-wallets" else "generated-wallets"}/${network.cli}").apply { mkdirs() }
     val encryptedFile = File(root, "wallet.json")
     private val publicFile = File(root, "wallet.json.pub")
     @Volatile private var child: java.lang.Process? = null
@@ -49,20 +68,25 @@ class NativeWalletGenerator(private val context: Context, val network: MinaNetwo
         return GeneratedWallet(public, null, encryptedFile)
     }
     @Volatile private var transientSecret: CharArray? = null
-    fun cancel() { transientSecret?.fill('\u0000'); child?.destroyForcibly() }
+    @Volatile private var importSecret: CharArray? = null
+    fun cancel() { transientSecret?.fill('\u0000'); importSecret?.fill('\u0000'); child?.destroyForcibly() }
     fun discard() { encryptedFile.delete(); publicFile.delete() }
-    suspend fun generate(password: CharArray): GeneratedWallet = withContext(Dispatchers.IO) {
+    suspend fun generate(password: CharArray, importedKey: CharArray? = null): GeneratedWallet = withContext(Dispatchers.IO) {
         var success = false
         var ownsOutput = false
         var privateKey: CharArray? = null
         var process: java.lang.Process? = null
         val timer = Executors.newSingleThreadScheduledExecutor { task -> Thread(task, "mina-keygen-timeout").apply { isDaemon = true } }
         try {
+            require(importing == (importedKey != null))
+            importSecret = importedKey
             requireUi(!encryptedFile.exists() && !publicFile.exists(), R.string.wallet_pending)
             val binary = File(context.applicationInfo.nativeLibraryDir, "libmina.so")
             requireUi(binary.canExecute(), R.string.error_binary_missing)
-            val builder = ProcessBuilder(binary.absolutePath, "--network", network.cli, "wallet", "generate",
+            val arguments = mutableListOf(binary.absolutePath, "--network", network.cli, "wallet", "generate",
                 "--android-credentials-stdin", "--output", encryptedFile.absolutePath)
+            if (importing) arguments += "--android-import-key-stdin"
+            val builder = ProcessBuilder(arguments)
                 .directory(root).redirectError(File("/dev/null"))
             builder.environment().apply {
                 keys.filter { it.startsWith("MINA_") }.toList().forEach { remove(it) }
@@ -74,20 +98,19 @@ class NativeWalletGenerator(private val context: Context, val network: MinaNetwo
             val running = builder.start()
             process = running; child = running
             timer.schedule({ running.destroyForcibly() }, 60, TimeUnit.SECONDS)
-            val encoded = Charsets.UTF_8.encode(CharBuffer.wrap(password))
-            val bytes = ByteArray(encoded.remaining()).also { encoded.get(it) }
-            try {
-                require(bytes.size in 1..16384)
-                running.outputStream.use { stream ->
-                    stream.write(ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putInt(bytes.size).array())
-                    stream.write(bytes); stream.flush()
-                }
-            } finally { bytes.fill(0); password.fill('\u0000'); if (encoded.hasArray()) encoded.array().fill(0) }
+            running.outputStream.use { stream ->
+                WalletFrames.write(stream, password, 16384)
+                if (importing) WalletFrames.write(stream, requireNotNull(importedKey), 128)
+                stream.flush()
+            }
+            importSecret = null
             val publicBytes = WalletFrames.read(running.inputStream, 128)
             val public = publicBytes.toString(Charsets.UTF_8)
             require(WalletFrames.validPublic(public))
-            val secretBytes = WalletFrames.read(running.inputStream, 128)
-            try { privateKey = WalletFrames.privateChars(secretBytes); transientSecret = privateKey } finally { secretBytes.fill(0) }
+            if (!importing) {
+                val secretBytes = WalletFrames.read(running.inputStream, 128)
+                try { privateKey = WalletFrames.privateChars(secretBytes); transientSecret = privateKey } finally { secretBytes.fill(0) }
+            }
             require(running.inputStream.read() == -1 && running.waitFor() == 0)
             require(encryptedFile.length() in 1..65536 && publicFile.readText().trim() == public)
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
@@ -95,9 +118,10 @@ class NativeWalletGenerator(private val context: Context, val network: MinaNetwo
             GeneratedWallet(public, privateKey, encryptedFile)
         } catch (_: Exception) {
             privateKey?.fill('\u0000')
-            throw UiException(uiText(R.string.wallet_generation_failed))
+            throw UiException(uiText(if (importing) R.string.private_import_failed else R.string.wallet_generation_failed))
         } finally {
-            password.fill('\u0000'); process?.destroyForcibly(); child = null; timer.shutdownNow()
+            password.fill('\u0000'); importedKey?.fill('\u0000'); importSecret = null
+            process?.destroyForcibly(); child = null; timer.shutdownNow()
             if (!success && ownsOutput) discard()
         }
     }

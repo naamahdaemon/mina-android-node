@@ -8,7 +8,7 @@ This is an experimental community port, inspired by [Mina Win Node](https://gith
 
 - Separate mainnet and devnet profiles, local chain storage and checkpoint restoration.
 - Optional block production with an imported, password-encrypted Mina key file; a password is required at every producer start.
-- Native wallet generation, one-time private-key display and encrypted key-file export.
+- Native wallet generation, secure import of an existing private key, and export of configured password-encrypted key files. Only newly generated keys have a one-time plaintext display.
 - SNARK worker configuration, coinbase receiver and peer/network settings.
 - Embedded upstream dashboard and a native monitor with CPU/RAM charts, production attempts, timings and explorer links.
 - Persisted resource snapshots for captured production attempts; five attempts per monitor page.

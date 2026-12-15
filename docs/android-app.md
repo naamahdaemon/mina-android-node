@@ -36,6 +36,10 @@ The local API and embedded dashboard use `http://127.0.0.1:4300`. The default li
 
 Stop the node before editing its profile. Settings include:
 
+**Import private key** accepts an existing Mina Base58 private key (EK...) in a protected, masked dialog. Read the clipboard warning, then choose and confirm a password of at least 12 characters. A long unique passphrase is recommended. The private key and password are sent to the native wallet command through bounded private pipes, never command-line arguments, environment variables, saved UI state or plaintext files. Native validation and the existing Mina wallet encryption produce the same Argon2i/XSalsa20-Poly1305 JSON format as an imported encrypted key file. The result replaces the selected network's key in the Android Keystore-wrapped vault only after encryption succeeds. The import does not display the plaintext key again or move funds/delegations. The password remains required for every block-producer start. Plaintext necessarily exists briefly in memory during encryption and node use; Android/IME/clipboard protections cannot guarantee secrecy on a compromised device.
+
+**Export encrypted key file** uses Android's document picker to save the configured key as the original password-encrypted Mina JSON. It removes only the additional Android Keystore wrapper, not the Mina password encryption. Export before replacing a key, and keep the exported file and its password safely backed up. Mainnet and devnet keys remain separate.
+
 - Mainnet or devnet, with independent configuration and data.
 - Block production, encrypted producer key and coinbase receiver. An empty receiver uses the producer's address.
 - Minimum publication delay and the production-priority window relative to SNARK work.
