@@ -155,7 +155,8 @@ class KeyGenerationActivity : ComponentActivity() {
         }
         val dialog = secure(AlertDialog.Builder(this).setTitle(R.string.wallet_password_title)
             .setView(android.widget.ScrollView(this).apply { addView(body) })
-            .setNegativeButton(R.string.cancel) { _, _ -> erasePendingPrivate() }.setPositiveButton(R.string.wallet_continue, null).create())
+            .setNegativeButton(R.string.cancel) { _, _ -> erasePendingPrivate() }
+            .setPositiveButton(if (importing) R.string.private_import_encrypt else R.string.wallet_continue, null).create())
         dialog.setOnCancelListener { erasePendingPrivate() }
         dialog.show()
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
@@ -166,7 +167,7 @@ class KeyGenerationActivity : ComponentActivity() {
             }
             pendingPassword = CharArray(a.length) { a[it] }
             a.clear(); b.clear(); dialog.dismiss()
-            confirmPassword()
+            if (importing) generate() else confirmPassword()
         }
         first.requestFocus()
     }
