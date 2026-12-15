@@ -29,6 +29,7 @@ fun AboutPage() {
                 // Match their exact source revision; unknown revisions remain explicit.
                 when (val revision = info.getString("revision")) {
                     "462a1c1cc257349de06b6ee0f4222e16cd1b3254" -> "0.23.0"
+                    "5ca5929e4d52d956340b1ba312ce7175fd62a350" -> "0.24.1"
                     else -> revision.take(12)
                 }
             }
