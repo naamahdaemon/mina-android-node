@@ -52,9 +52,19 @@
     <string name="produce_blocks">Produire des blocs</string>
     <string name="key_present">Fichier Mina chiffré importé · protégé par Android Keystore</string>
     <string name="key_absent">Aucun fichier de clé de production importé</string>
-    <string name="replace_key">Remplacer la clé</string>
-    <string name="import_key">Importer une clé chiffrée</string>
-    <string name="remove_key">Retirer</string>
+    <string name="replace_key">Remplacer le fichier de clé</string>
+    <string name="import_key">Importer un fichier de clé chiffré</string>
+    <string name="remove_key">Supprimer le fichier de clé</string>
+    <string name="import_private_key">Importer une clé privée</string>
+    <string name="export_key_file">Exporter le fichier de clé chiffré</string>
+    <string name="private_import_hint">Clé privée Mina (EK…)</string>
+    <string name="private_import_warning">Toute personne détenant votre clé privée peut contrôler le compte et ses fonds. Les historiques du presse-papiers, claviers et autres applications peuvent exposer les clés copiées. Collez uniquement sur un appareil de confiance puis videz votre presse-papiers. Choisissez ensuite et confirmez un mot de passe de 12 caractères minimum ; une phrase longue et unique est recommandée. La clé est brièvement traitée en mémoire pour son chiffrement, jamais stockée ni réaffichée en clair. Le fichier Mina chiffré est conservé dans le stockage sécurisé Android. Son mot de passe sera demandé à chaque démarrage du nœud en producteur de blocs.</string>
+    <string name="private_import_encrypt">Chiffrer et importer</string>
+    <string name="private_import_invalid">Saisissez une clé privée Mina Base58 commençant par EK. Son contrôle de validité sera aussi vérifié avant l’import.</string>
+    <string name="private_import_success">Clé privée chiffrée et configurée pour ce réseau. Exportez une sauvegarde chiffrée et conservez son mot de passe.</string>
+    <string name="private_import_ready">Seul le fichier de clé chiffré est conservé. La clé privée importée ne peut pas être affichée ici en clair.</string>
+    <string name="private_import_failed">L’import de clé privée a échoué ou a été interrompu. Vérifiez la clé et le mot de passe, et arrêtez le nœud avant l’import. Une clé est remplacée uniquement après chiffrement et enregistrement réussis.</string>
+    <string name="private_import_cancelled">Import interrompu. Vérifiez le fichier de clé chiffré configuré avant de réessayer.</string>
     <string name="password_each_start">Le mot de passe sera demandé à chaque démarrage. Il n’est pas enregistré.</string>
     <string name="coinbase_receiver">Coinbase receiver · clé publique B62…</string>
     <string name="coinbase_help">Facultatif : vide = clé du producteur. Pour un compte zkApp, la permission receive doit être None.</string>
@@ -154,7 +164,7 @@
     <string name="persist_not_restorable">Sauvegarde non restaurable : %1$s</string>
     <string name="persist_unknown_reason">État inconnu : %1$s</string>
     <string name="persist_unknown">État de sauvegarde inconnu</string>
-    <string name="error_import_key">Importer d’abord un fichier de clé Mina chiffré</string>
+    <string name="error_import_key">Importer ou créer d’abord une clé de producteur</string>
     <string name="error_coinbase">Destinataire de la coinbase invalide</string>
     <string name="error_publish_delay">Délai de publication : au moins 1000 millisecondes</string>
     <string name="error_snarker_key">Clé publique SNARK invalide</string>

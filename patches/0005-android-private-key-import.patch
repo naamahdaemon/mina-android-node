@@ -1,0 +1,139 @@
+diff --git a/crates/cli/src/android_credentials.rs b/crates/cli/src/android_credentials.rs
+--- a/crates/cli/src/android_credentials.rs
++++ b/crates/cli/src/android_credentials.rs
+@@ -3,10 +3,14 @@
+ use zeroize::Zeroizing;
+ 
+ pub fn read_password(reader: &mut impl Read) -> io::Result<Zeroizing<String>> {
++    read_frame(reader, 16384)
++}
++
++fn read_frame(reader: &mut impl Read, max: usize) -> io::Result<Zeroizing<String>> {
+     let mut size = [0u8; 4];
+     reader.read_exact(&mut size)?;
+     let len = u32::from_le_bytes(size) as usize;
+-    if len > 16384 { return Err(io::Error::new(io::ErrorKind::InvalidData, "credential frame too large")); }
++    if len > max { return Err(io::Error::new(io::ErrorKind::InvalidData, "credential frame too large")); }
+     let mut bytes = Zeroizing::new(vec![0u8; len]);
+     reader.read_exact(&mut bytes)?;
+     // The returned password has its own zeroizing allocation; temporary input
+@@ -14,6 +18,21 @@
+     let text = std::str::from_utf8(&bytes)
+         .map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "invalid credential encoding"))?;
+     Ok(Zeroizing::new(text.to_owned()))
++}
++
++
++/// Import framing: password then private key, both bounded and zeroized.
++/// No secret is accepted from a command-line argument, environment or file.
++pub fn read_wallet_import(reader: &mut impl Read) -> io::Result<(Zeroizing<String>, Zeroizing<String>)> {
++    let password = read_frame(reader, 16384)?;
++    let key = read_frame(reader, 128)?;
++    let valid_key = key.len() >= 40 && key.starts_with("EK")
++        && key.bytes().all(|b| b"123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz".contains(&b));
++    let mut extra = [0u8; 1];
++    if password.chars().count() < 12 || !valid_key || reader.read(&mut extra)? != 0 {
++        return Err(io::Error::new(io::ErrorKind::InvalidData, "invalid private import frame"));
++    }
++    Ok((password, key))
+ }
+ 
+ #[cfg(test)]
+@@ -32,4 +51,35 @@
+             assert!(read_password(&mut &frame[..]).is_err());
+         }
+     }
++    fn frame(value: &str) -> Vec<u8> {
++        let mut frame = (value.len() as u32).to_le_bytes().to_vec();
++        frame.extend_from_slice(value.as_bytes());
++        frame
++    }
++    #[test]
++    fn private_import_preserves_separate_bounded_frames() {
++        let password = "  mot de passe é  ";
++        let key = format!("EK{}", "a".repeat(50));
++        let mut bytes = frame(password);
++        bytes.extend(frame(&key));
++        let (actual_password, actual_key) = read_wallet_import(&mut &bytes[..]).unwrap();
++        assert_eq!(actual_password.as_str(), password);
++        assert_eq!(actual_key.as_str(), key);
++    }
++    #[test]
++    fn private_import_rejects_weak_truncated_oversized_and_trailing_input() {
++        let key = format!("EK{}", "a".repeat(50));
++        let mut valid = frame("test password 123");
++        valid.extend(frame(&key));
++        let mut trailing = valid.clone(); trailing.push(1);
++        let mut weak = frame("short"); weak.extend(frame(&key));
++        let mut oversized = frame("test password 123"); oversized.extend(129u32.to_le_bytes());
++        let mut invalid = frame("test password 123"); invalid.extend(frame("not a private key"));
++        for bytes in [valid[..valid.len()-1].to_vec(), trailing, weak, oversized, invalid] {
++            let error = read_wallet_import(&mut &bytes[..]).unwrap_err();
++            assert!(!error.to_string().contains(&key));
++            assert!(!error.to_string().contains("test password 123"));
++        }
++    }
++
+ }
+diff --git a/crates/cli/src/commands/wallet/generate.rs b/crates/cli/src/commands/wallet/generate.rs
+--- a/crates/cli/src/commands/wallet/generate.rs
++++ b/crates/cli/src/commands/wallet/generate.rs
+@@ -26,6 +26,10 @@
+     #[arg(long, hide = true)]
+     pub android_credentials_stdin: bool,
+ 
++    /// Encrypt an existing private key received in a second private stdin frame.
++    #[arg(long, hide = true, requires = "android_credentials_stdin")]
++    pub android_import_key_stdin: bool,
++
+     /// Encrypt this secret key instead of a new one.
+     #[arg(
+         long,
+@@ -79,20 +83,32 @@
+     #[cfg(target_os = "android")]
+     fn run_android(mut self) -> anyhow::Result<()> {
+         anyhow::ensure!(self.secret_key.is_none(), "Android generation requires a new random key");
+-        let password = crate::android_credentials::read_password(&mut std::io::stdin())
+-            .map_err(|_| anyhow::anyhow!("Android credential bootstrap failed"))?;
++        let importing = self.android_import_key_stdin;
++        let (password, key) = if importing {
++            let (password, encoded) = crate::android_credentials::read_wallet_import(&mut std::io::stdin())
++                .map_err(|_| anyhow::anyhow!("Android private import failed"))?;
++            let key = encoded.parse::<AccountSecretKey>()
++                .map_err(|_| anyhow::anyhow!("Invalid Mina private key"))?;
++            (password, key)
++        } else {
++            let password = crate::android_credentials::read_password(&mut std::io::stdin())
++                .map_err(|_| anyhow::anyhow!("Android credential bootstrap failed"))?;
++            (password, AccountSecretKey::rand())
++        };
+         anyhow::ensure!(!password.is_empty(), "a non-empty password is required");
+-        let key = AccountSecretKey::rand();
+         let public = key.public_key().to_string();
+-        let secret = zeroize::Zeroizing::new(key.to_string());
++        let secret = (!importing).then(|| zeroize::Zeroizing::new(key.to_string()));
+         self.secret_key = Some(key);
+         // Reuse the ordinary wallet command's encryption, permissions and no-overwrite checks.
+         self.run_to(&mut std::io::sink(), &password, None)?;
+         // Explicit private mode only; ordinary wallet generate still never prints the secret.
+         let mut out = std::io::stdout().lock();
+-        for value in [public.as_bytes(), secret.as_bytes()] {
+-            out.write_all(&(value.len() as u32).to_le_bytes())?;
+-            out.write_all(value)?;
++        out.write_all(&(public.len() as u32).to_le_bytes())?;
++        out.write_all(public.as_bytes())?;
++        // Imports never echo the plaintext private key, even through stdout.
++        if let Some(secret) = secret {
++            out.write_all(&(secret.len() as u32).to_le_bytes())?;
++            out.write_all(secret.as_bytes())?;
+         }
+         out.flush()?;
+         Ok(())
+@@ -150,6 +166,7 @@
+             output,
+             secret_key,
+             android_credentials_stdin: false,
++            android_import_key_stdin: false,
+             password: None,
+             password_flag: None,
+         }

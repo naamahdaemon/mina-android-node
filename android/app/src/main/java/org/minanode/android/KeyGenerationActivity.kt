@@ -39,6 +39,8 @@ import java.util.UUID
 class KeyGenerationActivity : ComponentActivity() {
     private lateinit var generator: NativeWalletGenerator
     private lateinit var network: MinaNetwork
+    private var importing = false
+    private var pendingPrivateKey: CharArray? = null
     private var generated: GeneratedWallet? = null
     private var resultReady by mutableStateOf(false)
     private var busy by mutableStateOf(false)
@@ -60,7 +62,8 @@ class KeyGenerationActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.decorView.doOnAttach { applyFullscreen(it, appearance.fullscreen()) }
-        generator = NativeWalletGenerator(this, network)
+        importing = intent.getBooleanExtra(IMPORT_PRIVATE, false)
+        generator = NativeWalletGenerator(this, network, importing)
         generated = generator.pending()
         resultReady = generated != null
         // A resumed encrypted result is never an excuse to decrypt or redisplay its private key.
@@ -84,17 +87,19 @@ class KeyGenerationActivity : ComponentActivity() {
                 Surface(Modifier.fillMaxSize()) {
                     Column(Modifier.fillMaxSize().windowInsetsPadding(appContentInsets()).verticalScroll(rememberScrollState()).padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Text(stringResource(R.string.wallet_generate_title), style = MaterialTheme.typography.headlineSmall)
+                        Text(stringResource(if (importing) R.string.import_private_key else R.string.wallet_generate_title), style = MaterialTheme.typography.headlineSmall)
                         Text(network.cli, style = MaterialTheme.typography.labelLarge)
                         message?.let { Text(it.resolve(this@KeyGenerationActivity), color = MaterialTheme.colorScheme.primary) }
                         val wallet = if (resultReady) generated else null
                         if (wallet == null) {
                             Text(stringResource(R.string.wallet_password_warning))
-                            Text(stringResource(R.string.wallet_activation_warning))
-                            Text(stringResource(R.string.wallet_private_warning))
+                            if (!importing) Text(stringResource(R.string.wallet_activation_warning))
+                            Text(stringResource(if (importing) R.string.private_import_warning else R.string.wallet_private_warning))
                             Text(stringResource(R.string.wallet_no_automatic_transfer), style = MaterialTheme.typography.bodySmall)
                             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-                            Button(enabled = !busy, onClick = { askPassword() }) { Text(stringResource(R.string.wallet_generate_button)) }
+                            Button(enabled = !busy, onClick = { if (importing) askPrivateKey() else askPassword() }) {
+                                Text(stringResource(if (importing) R.string.import_private_key else R.string.wallet_generate_button))
+                            }
                         } else {
                             Text(stringResource(R.string.wallet_generated), style = MaterialTheme.typography.titleMedium)
                             Text(stringResource(R.string.wallet_address))
@@ -105,7 +110,7 @@ class KeyGenerationActivity : ComponentActivity() {
                             if (!revealed && wallet.privateKey() != null) {
                                 Text(stringResource(R.string.wallet_reveal_warning))
                                 Button(onClick = { revealWarning() }) { Text(stringResource(R.string.wallet_reveal)) }
-                            } else Text(stringResource(R.string.wallet_private_gone), style = MaterialTheme.typography.bodySmall)
+                            } else Text(stringResource(if (importing) R.string.private_import_ready else R.string.wallet_private_gone), style = MaterialTheme.typography.bodySmall)
                             if (revealed || wallet.privateKey() == null) {
                             OutlinedButton(enabled = !busy, onClick = {
                                 wallet.erasePrivate(); revealed = true
@@ -148,23 +153,28 @@ class KeyGenerationActivity : ComponentActivity() {
             addView(TextView(this@KeyGenerationActivity).apply { text = getString(R.string.wallet_password_warning) })
             addView(first); addView(second)
         }
-        val dialog = secure(AlertDialog.Builder(this).setTitle(R.string.wallet_password_title).setView(body)
-            .setNegativeButton(R.string.cancel, null).setPositiveButton(R.string.wallet_continue, null).create())
+        val dialog = secure(AlertDialog.Builder(this).setTitle(R.string.wallet_password_title)
+            .setView(android.widget.ScrollView(this).apply { addView(body) })
+            .setNegativeButton(R.string.cancel) { _, _ -> erasePendingPrivate() }
+            .setPositiveButton(if (importing) R.string.private_import_encrypt else R.string.wallet_continue, null).create())
+        dialog.setOnCancelListener { erasePendingPrivate() }
         dialog.show()
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             val a = first.text; val b = second.text
-            if (a.length < 12 || a.length > 4096) { first.error = getString(R.string.wallet_password_length); return@setOnClickListener }
+            if (!WalletFrames.validPassword(a)) { first.error = getString(R.string.wallet_password_length); return@setOnClickListener }
             if (a.length != b.length || (0 until a.length).any { a[it] != b[it] }) {
                 second.error = getString(R.string.wallet_password_mismatch); return@setOnClickListener
             }
             pendingPassword = CharArray(a.length) { a[it] }
             a.clear(); b.clear(); dialog.dismiss()
-            confirmPassword()
+            if (importing) generate() else confirmPassword()
         }
         first.requestFocus()
     }
     private fun passwordField(hintId: Int) = EditText(this).apply {
         hint = getString(hintId); inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        setSingleLine(true)
+        imeOptions = android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING or android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
         isSaveEnabled = false
         importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         importantForContentCapture = View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS
@@ -172,23 +182,68 @@ class KeyGenerationActivity : ComponentActivity() {
     private fun confirmPassword() {
         val dialog = secure(AlertDialog.Builder(this).setTitle(R.string.wallet_confirm_title)
             .setMessage(getString(R.string.wallet_password_warning) + "\n\n" + getString(R.string.wallet_activation_warning))
-            .setNegativeButton(R.string.cancel) { _, _ -> pendingPassword?.fill('\u0000'); pendingPassword = null }
-            .setPositiveButton(R.string.wallet_generate_button) { _, _ -> generate() }.create())
-        dialog.setOnCancelListener { pendingPassword?.fill('\u0000'); pendingPassword = null }
+            .setNegativeButton(R.string.cancel) { _, _ -> pendingPassword?.fill('\u0000'); pendingPassword = null; erasePendingPrivate() }
+            .setPositiveButton(if (importing) R.string.private_import_encrypt else R.string.wallet_generate_button) { _, _ -> generate() }.create())
+        dialog.setOnCancelListener { pendingPassword?.fill('\u0000'); pendingPassword = null; erasePendingPrivate() }
         dialog.show()
     }
     private fun generate() {
         val password = pendingPassword ?: return
+        val imported = pendingPrivateKey
+        pendingPrivateKey = null
         pendingPassword = null; busy = true; message = null
         generationJob = lifecycleScope.launch {
             try {
-                val wallet = generator.generate(password)
+                val wallet = generator.generate(password, imported)
+                if (importing) {
+                    requireUi(NodeState.flow.value.run !in listOf(RunPhase.STARTING, RunPhase.RUNNING, RunPhase.SUSPENDED, RunPhase.STOPPING), R.string.stop_to_edit)
+                    withContext(Dispatchers.IO) {
+                        val bytes = wallet.encryptedFile.readBytes()
+                        try { ProducerVault(this@KeyGenerationActivity).storeEncrypted(network, bytes) } finally { bytes.fill(0) }
+                    }
+                    applied = true; revealed = true; setResult(RESULT_OK)
+                    message = uiText(R.string.private_import_success)
+                }
                 generated = wallet; resultReady = true
                 if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) { wallet.erasePrivate(); revealed = true }
-            } catch (_: CancellationException) { message = uiText(R.string.wallet_generation_cancelled) }
-            catch (_: Exception) { message = uiText(R.string.wallet_generation_failed) }
-            finally { password.fill('\u0000'); busy = false }
+            } catch (_: CancellationException) { message = uiText(if (importing) R.string.private_import_cancelled else R.string.wallet_generation_cancelled) }
+            catch (_: Exception) { message = uiText(if (importing) R.string.private_import_failed else R.string.wallet_generation_failed) }
+            finally { password.fill('\u0000'); imported?.fill('\u0000'); busy = false }
         }
+        // Also erase when lifecycle cancellation happens before launch starts.
+        generationJob?.invokeOnCompletion { password.fill('\u0000'); imported?.fill('\u0000') }
+    }
+
+    private fun erasePendingPrivate() { pendingPrivateKey?.fill('\u0000'); pendingPrivateKey = null }
+
+    private fun askPrivateKey() {
+        if (NodeState.flow.value.run in listOf(RunPhase.STARTING, RunPhase.RUNNING, RunPhase.SUSPENDED, RunPhase.STOPPING)) {
+            message = uiText(R.string.stop_to_edit); return
+        }
+        val input = passwordField(R.string.private_import_hint)
+        passwordInput = listOf(input)
+        val body = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(32, 16, 32, 16)
+            addView(TextView(this@KeyGenerationActivity).apply { text = getString(R.string.private_import_warning) })
+            if (ProducerVault(this@KeyGenerationActivity).exists(network)) {
+                addView(TextView(this@KeyGenerationActivity).apply { text = getString(R.string.wallet_replace_warning) })
+            }
+            addView(input)
+        }
+        val dialog = secure(AlertDialog.Builder(this).setTitle(R.string.import_private_key)
+            .setView(android.widget.ScrollView(this).apply { addView(body) })
+            .setNegativeButton(R.string.cancel) { _, _ -> erasePendingPrivate() }
+            .setPositiveButton(R.string.wallet_continue, null).create())
+        dialog.setOnCancelListener { erasePendingPrivate() }
+        dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val text = input.text
+            if (!WalletFrames.validPrivate(text)) { input.error = getString(R.string.private_import_invalid); return@setOnClickListener }
+            erasePendingPrivate()
+            pendingPrivateKey = CharArray(text.length) { text[it] }
+            text.clear(); dialog.dismiss(); askPassword()
+        }
+        input.requestFocus()
     }
     private fun revealWarning() {
         var accepted = false
@@ -263,18 +318,20 @@ class KeyGenerationActivity : ComponentActivity() {
         dialog.show()
     }
     private fun leave() {
+        erasePendingPrivate()
         generated?.erasePrivate()
-        if (exported) generator.discard()
+        if (exported || (importing && applied)) generator.discard()
         finish()
     }
     override fun onStop() {
         secretDialog?.dismiss(); passwordInput.forEach { it.text.clear() }; passwordInput = emptyList()
         privateText?.text = ""; privateText = null
         pendingPassword?.fill('\u0000'); pendingPassword = null
+        erasePendingPrivate()
         generated?.erasePrivate(); if (generated != null) revealed = true
         if (busy && generated == null) { generator.cancel(); generationJob?.cancel() }
         super.onStop()
     }
-    override fun onDestroy() { generated?.erasePrivate(); if (::generator.isInitialized) generator.cancel(); super.onDestroy() }
-    companion object { const val NETWORK = "network" }
+    override fun onDestroy() { erasePendingPrivate(); generated?.erasePrivate(); if (::generator.isInitialized) generator.cancel(); super.onDestroy() }
+    companion object { const val NETWORK = "network"; const val IMPORT_PRIVATE = "import-private" }
 }

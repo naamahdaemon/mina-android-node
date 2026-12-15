@@ -123,6 +123,18 @@ class MainActivity : ComponentActivity() {
                 val generateKey = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
                     hasKey = vault.exists(profile.network)
                 }
+                var exportNetwork by rememberSaveable { mutableStateOf<String?>(null) }
+                val exportKey = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+                    val network = exportNetwork?.let { runCatching { MinaNetwork.valueOf(it) }.getOrNull() }
+                    exportNetwork = null
+                    if (uri != null && network != null) lifecycleScope.launch {
+                        val result = withContext(Dispatchers.IO) { runCatching {
+                            val output = requireNotNull(contentResolver.openOutputStream(uri))
+                            output.use { vault.exportEncrypted(network, it) }
+                        } }
+                        NodeState.message(uiText(if (result.isSuccess) R.string.wallet_exported else R.string.wallet_export_failed))
+                    }
+                }
                 val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { continueStart() }
                 val owner = LocalLifecycleOwner.current
                 DisposableEffect(owner) {
@@ -212,6 +224,15 @@ class MainActivity : ComponentActivity() {
                         if (current == NodePage.SETTINGS) ProfileEditor(profile, !active && !preparingStart, hasKey,
                             onChange = { profile = it; profileDirty = true }, onNetwork = { profile = store.load(it); profileDirty = true; hasKey = vault.exists(it) },
                             onImport = { importKey.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
+                            onImportPrivate = {
+                                generateKey.launch(Intent(this@MainActivity, KeyGenerationActivity::class.java)
+                                    .putExtra(KeyGenerationActivity.NETWORK, profile.network.name)
+                                    .putExtra(KeyGenerationActivity.IMPORT_PRIVATE, true))
+                            },
+                            onExport = {
+                                exportNetwork = profile.network.name
+                                exportKey.launch("mina-${profile.network.cli}-encrypted-key.json")
+                            },
                             onGenerate = {
                                 generateKey.launch(Intent(this@MainActivity, KeyGenerationActivity::class.java)
                                     .putExtra(KeyGenerationActivity.NETWORK, profile.network.name))

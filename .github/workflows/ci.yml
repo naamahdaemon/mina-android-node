@@ -31,6 +31,9 @@ jobs:
       - name: Test tooling and Android patch application without signing
         run: |
           python3 scripts/prepare-source.py
+          toolchain=$(python3 -c 'import json; print(json.load(open("upstream.json"))["toolchain"])')
+          rustup toolchain install "$toolchain" --profile minimal
+          cargo +"$toolchain" test --manifest-path tests/credentials/Cargo.toml
           python3 -m unittest discover -s tests -p 'test_*.py' -v
           node --test tests/select-native-artifact.test.cjs
           mkdir -p target
