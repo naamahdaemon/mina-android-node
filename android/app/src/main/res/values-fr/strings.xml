@@ -373,4 +373,25 @@
     <string name="about_private_notice">Ce dépôt est actuellement privé. Son accès est restreint jusqu’à sa publication.</string>
     <string name="about_jrwashburn">Pour mina-pool-payout, le moteur de calcul des paiements utilisé par le projet Mina Auto Payouts.</string>
     <string name="error_snarker_saved_setting">Impossible d’effacer le réglage SNARK enregistré. Le nœud n’a pas démarré afin de ne pas activer le worker contre votre choix.</string>
+    <string name="widget_compact_name">Mina Node · Compact</string>
+    <string name="widget_detailed_name">Mina Node · Vue d’ensemble</string>
+    <string name="widget_description">État du nœud, prochain slot de production et mise en veille ou réveil automatique. Touchez pour ouvrir.</string>
+    <string name="widget_stale">État à vérifier</string>
+    <string name="widget_stale_help">Données anciennes · Ouvrir pour vérifier</string>
+    <string name="widget_open">Ouvrir pour vérifier le statut</string>
+    <string name="widget_slot">Prochain slot nº %1$d</string>
+    <string name="widget_wake">Réveil · %1$s</string>
+    <string name="widget_wait">En attente du statut du nœud</string>
+    <string name="widget_auto_off">Veille automatique désactivée</string>
+    <string name="widget_sleep">Veille automatique dans</string>
+    <string name="widget_sync">Veille en attente de synchronisation</string>
+    <string name="widget_schedule">Veille en attente du planning</string>
+    <string name="widget_alarm">Veille : autorisation des alarmes requise</string>
+    <string name="widget_production">Maintenu éveillé pour la production</string>
+    <string name="widget_check">Vérification avant mise en veille</string>
+    <string name="widget_estimate">Horaire selon les conditions du nœud</string>
+    <string name="widget_metrics">Hauteur %1$s     ·     Peers %2$s</string>
+    <string name="widget_at">À %1$s · heure locale</string>
+    <string name="widget_updated">Actualisé à %1$s · Toucher pour ouvrir</string>
+    <string name="widget_api_pending">API du nœud indisponible</string>
 </resources>

@@ -28,6 +28,7 @@ import java.nio.ByteOrder
 class NodeService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val lifecycle = Mutex()
+    private var widgetJob: Job? = null
     @Volatile private var child: java.lang.Process? = null
     private lateinit var files: NodeFiles
     private lateinit var productionAlerts: ProductionAlerts
@@ -40,6 +41,7 @@ class NodeService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        widgetJob = NodeWidgets.observe(this, scope)
         files = NodeFiles(this)
         productionAlerts = ProductionAlerts(this).also { it.createChannel() }
         requireNotNull(getSystemService(NotificationManager::class.java)).createNotificationChannel(
@@ -169,7 +171,7 @@ class NodeService : Service() {
                     val result = runCatching { NodeApi.status(profile.network.cli) }
                     val measured = runCatching { monitor.sample(nodePid, profile.producer) }.getOrNull()
                     NodeState.flow.update {
-                        it.copy(status = result.getOrDefault(it.status), vpn = vpn, monitor = measured ?: it.monitor,
+                        it.copy(status = result.getOrDefault(it.status), apiAvailable = result.isSuccess, vpn = vpn, monitor = measured ?: it.monitor,
                             log = runCatching { files.tail() }.getOrDefault(it.log),
                             message = if (it.run == RunPhase.STOPPING) it.message
                                 else result.fold({ uiText(R.string.api_available) }, { uiText(R.string.api_pending, it.userText()) }))
@@ -264,6 +266,8 @@ class NodeService : Service() {
     }
 
     override fun onDestroy() {
+        widgetJob?.cancel()
+        NodeWidgets.serviceStopped(this)
         powerController?.close()
         productionAlerts.cancel()
         LaunchGate.clear()

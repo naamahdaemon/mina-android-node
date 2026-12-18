@@ -66,6 +66,7 @@ data class NodeUiState(
     val log: String = "",
     val vpn: Boolean = false,
     val wakeLock: Boolean = false,
+    val apiAvailable: Boolean = false,
     val monitor: MonitorState = MonitorState(),
     val powerWakeAtMs: Long? = null,
     val powerWakeReason: PowerWakeReason = PowerWakeReason.SYNC,
