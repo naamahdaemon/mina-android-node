@@ -19,6 +19,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 class MinaApplication : Application() {
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        NodeWidgets.refresh(this)
+    }
     override fun onCreate() {
         super.onCreate()
         val manager = requireNotNull(getSystemService(LocaleManager::class.java))

@@ -2,6 +2,14 @@
 
 [Mina Android Node](../README.md) runs Mina Rust locally through a Kotlin/Jetpack Compose application. The APK requires **Android 13+ and ARM64**. It is an experimental, sideloaded test application; Play Store distribution and its foreground-service policy review are outside the current build process.
 
+## Home-screen widgets
+
+Add **Mina Node · Compact** or **Mina Node · Overview** from the Android launcher widget picker. Both can be resized, follow the application language (English/French), and open the application when tapped. They use the application's dark palette. The compact widget shows status, the next known won slot and the automatic power action. Overview adds chain height, connected peers and local slot/wake/sleep times. Both countdowns use Android's host-side chronometers; no per-second requests to the node are needed.
+
+Suspension times are conditional forecasts, not commands: synchronization, schedule availability, alarm permission or ongoing production may keep the node awake. A suspended node shows whether its next wake-up is for a block or synchronization. No upcoming won slot is different from an unavailable node/API. Only public status is cached in private preferences; no key, password, log or validator address is exported to widgets. Widgets do not start or control the node.
+
+While the existing node service is alive, it publishes widget snapshots roughly every 15 seconds, only if a widget is installed. Inexact non-wakeup refreshes re-evaluate saved deadlines and heartbeat expiry; they never wake a sleeping device. Android/MIUI can delay updates while asleep. Active snapshots older than 90 seconds, or from a previous boot, are labelled as old data rather than presented as a confirmed running node. Open the app to verify. No new permission or native Rust change is required.
+
 ## Install and update
 
 Download `mina-android-devnet-apk` from a successful [Actions run](https://github.com/naamahdaemon/mina-android-node/actions). Extract the ZIP before opening `mina-android-release.apk`. The historical names do not restrict the application to devnet: mainnet is also selectable.

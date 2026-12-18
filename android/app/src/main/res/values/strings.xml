@@ -373,4 +373,25 @@
     <string name="about_private_notice">This repository is currently private. Access is restricted until it becomes public.</string>
     <string name="about_jrwashburn">For mina-pool-payout, the payout calculation engine used by the Mina Auto Payouts project.</string>
     <string name="error_snarker_saved_setting">Could not clear the saved SNARK worker setting. The node was not started to avoid enabling the worker against your settings.</string>
+    <string name="widget_compact_name">Mina Node · Compact</string>
+    <string name="widget_detailed_name">Mina Node · Overview</string>
+    <string name="widget_description">Node status, next production slot and automatic sleep or wake-up. Tap to open the app.</string>
+    <string name="widget_stale">Status to verify</string>
+    <string name="widget_stale_help">Old data · Open the app to verify</string>
+    <string name="widget_open">Open the app for current status</string>
+    <string name="widget_slot">Next slot #%1$d</string>
+    <string name="widget_wake">Wake-up · %1$s</string>
+    <string name="widget_wait">Waiting for node status</string>
+    <string name="widget_auto_off">Automatic sleep off</string>
+    <string name="widget_sleep">Automatic sleep in</string>
+    <string name="widget_sync">Sleep waiting for synchronization</string>
+    <string name="widget_schedule">Sleep waiting for slot schedule</string>
+    <string name="widget_alarm">Sleep requires alarm permission</string>
+    <string name="widget_production">Kept awake for block production</string>
+    <string name="widget_check">Checking sleep conditions</string>
+    <string name="widget_estimate">Timing depends on node conditions</string>
+    <string name="widget_metrics">Height %1$s     ·     Peers %2$s</string>
+    <string name="widget_at">At %1$s · local time</string>
+    <string name="widget_updated">Updated %1$s · Tap to open</string>
+    <string name="widget_api_pending">Node API unavailable</string>
 </resources>
