@@ -1,0 +1,39 @@
+package org.minanode.android
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class ProductionWidgetPolicyTest {
+    private fun block(slot: Long, status: String = "Canonical", hash: String = "", height: Long? = 10,
+        prep: Double? = null, proof: Double? = null, delay: Double? = null) =
+        ProducedBlock(hash, height, slot, status, 0, 0, prep, proof, delay, null, null, null)
+
+    @Test fun recentAttemptsAreSortedDeduplicatedAndExcludeFutureSchedules() {
+        val blocks = listOf(block(2), block(4, "Scheduled"), block(3), block(2), block(1), block(0))
+        assertEquals(listOf(3L, 2L, 1L, 0L), ProductionWidgetPolicy.recent(blocks).map { it.slot })
+    }
+    @Test fun summaryUsesTwentyCompletedAttemptsAndKeepsOrphansSeparate() {
+        val blocks = (1L..25L).map { block(it, if (it > 20) "Produced" else when (it % 4) {
+            0L -> "Canonical"; 1L -> "Orphaned"; 2L -> "Discarded"; else -> "Missed"
+        }) }
+        assertEquals(WidgetProductionSummary(5, 5, 5, 5), ProductionWidgetPolicy.summary(blocks))
+        assertEquals(25, ProductionWidgetPolicy.summary(blocks).canonicalPercent)
+        assertEquals(20, ProductionWidgetPolicy.summary((1L..30L).map { block(it) }).total)
+        assertNull(ProductionWidgetPolicy.summary(emptyList()).canonicalPercent)
+    }
+    @Test fun partialTimingsAreNotInventedOrRoundedIntoZero() {
+        val b = block(1, prep = 130.0)
+        assertEquals(listOf(0.13, null, null), ProductionWidgetPolicy.timings(b))
+        assertEquals(0.13, requireNotNull(ProductionWidgetPolicy.total(b)), 0.00001)
+        assertNull(ProductionWidgetPolicy.total(block(2, prep = Double.NaN, proof = -1.0)))
+        assertEquals(0.0, requireNotNull(ProductionWidgetPolicy.total(block(3, proof = 0.0))), 0.0)
+    }
+    @Test fun explorerTargetsNeverUseDiscardedHashesOrUnknownHeights() {
+        val hash = "3N" + "a".repeat(50)
+        assertEquals(WidgetExplorerTarget.LOCAL, ProductionWidgetPolicy.target(block(1, hash = hash)))
+        assertEquals(WidgetExplorerTarget.CANONICAL, ProductionWidgetPolicy.target(block(1, "Discarded", hash)))
+        assertEquals(WidgetExplorerTarget.CANONICAL, ProductionWidgetPolicy.target(block(1, "Missed")))
+        assertEquals(WidgetExplorerTarget.MONITOR, ProductionWidgetPolicy.target(block(1, height = null)))
+        assertEquals(WidgetExplorerTarget.MONITOR, ProductionWidgetPolicy.target(block(1, height = 0)))
+    }
+}

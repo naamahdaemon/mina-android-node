@@ -20,6 +20,27 @@
         </activity>
         <activity android:name=".KeyGenerationActivity" android:exported="false" android:launchMode="singleTop" />
         <activity android:name=".DashboardActivity" android:exported="false" />
+        <activity android:name=".WidgetExplorerActivity" android:exported="false" />
+        <receiver android:name=".AttemptsNodeWidget" android:exported="false" android:label="@string/pw_status_name">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_production_attempts" />
+        </receiver>
+        <receiver android:name=".TimingsNodeWidget" android:exported="false" android:label="@string/pw_timings_name">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_production_timings" />
+        </receiver>
+        <receiver android:name=".LatestBlockNodeWidget" android:exported="false" android:label="@string/pw_last_name">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_production_last" />
+        </receiver>
+        <receiver android:name=".HealthNodeWidget" android:exported="false" android:label="@string/pw_health_name">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_production_health" />
+        </receiver>
+        <receiver android:name=".ProductionSummaryNodeWidget" android:exported="false" android:label="@string/pw_summary_name">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_production_summary" />
+        </receiver>
         <receiver android:name=".CompactNodeWidget" android:exported="false" android:label="@string/widget_compact_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
