@@ -126,6 +126,7 @@ fun AppearanceSettings(language: String, dark: Boolean, enabled: Boolean, fullsc
                 (parsedLead != alertLeadSeconds || (if (reminderBlank) null else parsedReminder) != alertReminderSeconds),
                 onClick = { parsedLead?.let { onAlertTiming(it, if (reminderBlank) null else parsedReminder) } }) { Text(stringResource(R.string.save)) }
             Text(stringResource(R.string.production_alert_help), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.outcome_help), style = MaterialTheme.typography.bodySmall)
             Text(stringResource(R.string.appearance_help), style = MaterialTheme.typography.bodySmall)
         }
     }

@@ -432,4 +432,25 @@
     <string name="pw_since">Depuis la dernière tentative canonique conservée : %1$s · #%2$s</string>
     <string name="pw_chart_description">Timings mesurés : %1$s</string>
     <string name="pw_trend_description">Tendance %1$s sur les mesures observées</string>
+    <string name="outcome_channel_canonical">Blocs canoniques produits</string>
+    <string name="outcome_channel_other">Production non aboutie et résultats non confirmés</string>
+    <string name="outcome_help">Les résultats utilisent deux canaux de notification Android distincts : blocs canoniques et autres résultats. Vous pouvez désactiver chaque canal dans les réglages de notification Android. Les alertes ne sont pas répétées au redémarrage. Un slot sans conclusion est vérifié cinq minutes après sa fin, avec un délai supplémentaire pour un travail en cours ; les résultats ne sont observés que lorsque le nœud fonctionne et que son API est disponible.</string>
+    <string name="outcome_title_canonical">Mina · Bloc canonique observé</string>
+    <string name="outcome_title_other">Mina · Production non aboutie</string>
+    <string name="outcome_title_unknown">Mina · Résultat non confirmé</string>
+    <string name="outcome_canonical">Observé comme canonique ; une réorganisation de chaîne reste possible.</string>
+    <string name="outcome_orphaned">Bloc non canonique / orphelin</string>
+    <string name="outcome_lost_tie">Égalité perdue (résultat explicite du nœud)</string>
+    <string name="outcome_no_result">Slot terminé sans résultat confirmé. Cela ne constitue pas un échec avéré ; un résultat tardif peut remplacer cet avertissement.</string>
+    <string name="outcome_body">%1$s · slot %2$d\n%3$s</string>
+    <string name="outcome_height">Bloc nº %1$d</string>
+    <string name="outcome_public_title">Mina · Résultat de production</string>
+    <string name="outcome_public_body">Ouvrez le monitoring pour consulter le résultat.</string>
+    <string name="outcome_reason_ledger">Motif : le registre de staking du meilleur bloc diffère.</string>
+    <string name="outcome_reason_slot">Motif : le meilleur bloc appartient à un slot ultérieur.</string>
+    <string name="outcome_reason_superior">Motif : un meilleur bloc concurrent a été sélectionné.</string>
+    <string name="outcome_reason_verification">Motif : la vérification de la preuve a échoué.</string>
+    <string name="outcome_reason_proof">Motif : la génération de la preuve a échoué.</string>
+    <string name="outcome_reason_expired">Motif : le slot remporté a expiré avant le début de la production.</string>
+    <string name="outcome_reason_epoch">Motif : les données de l’époque ont changé.</string>
 </resources>

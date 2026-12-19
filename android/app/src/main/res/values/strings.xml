@@ -432,4 +432,25 @@
     <string name="pw_since">Since last retained canonical attempt: %1$s · #%2$s</string>
     <string name="pw_chart_description">Measured timings: %1$s</string>
     <string name="pw_trend_description">%1$s trend over observed samples</string>
+    <string name="outcome_channel_canonical">Canonical blocks produced</string>
+    <string name="outcome_channel_other">Production issues and unconfirmed results</string>
+    <string name="outcome_help">Production results use two separate Android notification channels: canonical blocks, and other outcomes. You can mute either channel in Android notification settings. Alerts are deduplicated across restarts. An unresolved slot is checked five minutes after its end, with extra time for ongoing work; results are observed only while the node is running and its API is available.</string>
+    <string name="outcome_title_canonical">Mina · Canonical block observed</string>
+    <string name="outcome_title_other">Mina · Production outcome</string>
+    <string name="outcome_title_unknown">Mina · Result not confirmed</string>
+    <string name="outcome_canonical">Observed as canonical; chain reorganizations remain possible.</string>
+    <string name="outcome_orphaned">Non-canonical / orphaned block</string>
+    <string name="outcome_lost_tie">Lost tie (explicit node result)</string>
+    <string name="outcome_no_result">Slot ended without a confirmed outcome. This is not a confirmed failure; a late result can replace this warning.</string>
+    <string name="outcome_body">%1$s · slot %2$d\n%3$s</string>
+    <string name="outcome_height">Block #%1$d</string>
+    <string name="outcome_public_title">Mina · Production update</string>
+    <string name="outcome_public_body">Open monitoring to view the result.</string>
+    <string name="outcome_reason_ledger">Reason: best-tip staking ledger differs.</string>
+    <string name="outcome_reason_slot">Reason: best tip is in a later slot.</string>
+    <string name="outcome_reason_superior">Reason: a superior competing best tip was selected.</string>
+    <string name="outcome_reason_verification">Reason: proof verification failed.</string>
+    <string name="outcome_reason_proof">Reason: proof generation failed.</string>
+    <string name="outcome_reason_expired">Reason: the won slot expired before production began.</string>
+    <string name="outcome_reason_epoch">Reason: epoch data changed.</string>
 </resources>

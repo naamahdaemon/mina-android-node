@@ -1,0 +1,93 @@
+package org.minanode.android
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class ProductionOutcomePolicyTest {
+    private val now = 1_790_000_000_000L
+    private val slot = ProductionSlot(7, now - 1_000)
+    private fun block(status: String, reason: String? = null, time: Long = slot.timeMs, proof: Long? = null) =
+        ProducedBlock("", 10, 7, status, 0, 0, null, null, null, null, proof, null, discardReason = reason, slotTimeMs = time)
+    private fun run(state: OutcomeState, blocks: List<ProducedBlock>, clock: Long = now, synced: Boolean = true,
+        tip: Long? = slot.timeMs + ProductionOutcomePolicy.SLOT_MS) =
+        ProductionOutcomePolicy.reduce(state, emptyList(), blocks, clock, synced, tip)
+    private fun watching() = OutcomeState(true, listOf(OutcomeWatch(slot)))
+
+    @Test fun startupSeedsHistoryWithoutReplayingOldResults() {
+        val first = run(OutcomeState(), listOf(block("Canonical")))
+        assertTrue(first.events.isEmpty())
+        assertTrue(run(first.state, listOf(block("Canonical"))).events.isEmpty())
+        assertEquals(setOf(ProductionOutcome.CANONICAL), first.state.watches.single().sent)
+    }
+    @Test fun canonicalResultIsEmittedOnceAndSurvivesPersistence() {
+        val first = run(watching(), listOf(block("Canonical")))
+        assertEquals(listOf(ProductionOutcome.CANONICAL), first.events.map { it.outcome })
+        val restored = OutcomeStateCodec.decode(OutcomeStateCodec.encode(first.state))
+        assertEquals(first.state, restored)
+        assertTrue(run(restored, listOf(block("Canonical"))).events.isEmpty())
+    }
+    @Test fun classifiedFailuresAndExplicitLostTiesAreRecognized() {
+        for ((status, expected) in listOf("Orphaned" to ProductionOutcome.ORPHANED, "NonCanonical" to ProductionOutcome.ORPHANED,
+            "Missed" to ProductionOutcome.MISSED, "Discarded" to ProductionOutcome.DISCARDED, "LostTie" to ProductionOutcome.LOST_TIE)) {
+            assertEquals(expected, run(watching(), listOf(block(status))).events.single().outcome)
+        }
+        assertEquals(ProductionOutcome.LOST_TIE, ProductionOutcomePolicy.outcome(block("Discarded", "Lost tie")))
+        assertEquals(ProductionOutcome.DISCARDED, ProductionOutcomePolicy.outcome(block("Discarded", "BestTipSuperior")))
+    }
+    @Test fun committedAndProducedAreNotClassifiedAsNonCanonical() {
+        for (status in listOf("Produced", "Committed", "ProofCreatePending", "BlockApplySuccess")) {
+            assertNull(ProductionOutcomePolicy.outcome(block(status)))
+            assertTrue(run(watching(), listOf(block(status))).events.isEmpty())
+        }
+    }
+    @Test fun canonicalToOrphanedTransitionGeneratesASeparateWarning() {
+        val canonical = run(watching(), listOf(block("Canonical"))).state
+        val orphaned = run(canonical, listOf(block("Orphaned")))
+        assertEquals(ProductionOutcome.ORPHANED, orphaned.events.single().outcome)
+        assertTrue(run(orphaned.state, listOf(block("Orphaned"))).events.isEmpty())
+        val restored = OutcomeStateCodec.decode(OutcomeStateCodec.encode(orphaned.state))
+        val recovered = run(restored, listOf(block("Canonical")))
+        assertEquals(ProductionOutcome.CANONICAL, recovered.events.single().outcome)
+        assertTrue(run(recovered.state, listOf(block("Canonical"))).events.isEmpty())
+    }
+    @Test fun unresolvedSlotsRequireGraceSyncAndAnAdvancedChain() {
+        val due = slot.timeMs + ProductionOutcomePolicy.SLOT_MS + ProductionOutcomePolicy.RESULT_GRACE_MS
+        assertTrue(run(watching(), emptyList(), due - 1).events.isEmpty())
+        assertTrue(run(watching(), emptyList(), due, synced = false).events.isEmpty())
+        assertTrue(run(watching(), emptyList(), due, tip = null).events.isEmpty())
+        assertTrue(run(watching(), emptyList(), due, tip = slot.timeMs).events.isEmpty())
+        val warning = run(watching(), emptyList(), due)
+        assertEquals(ProductionOutcome.NO_RESULT, warning.events.single().outcome)
+        assertTrue(run(warning.state, emptyList(), due + 1000).events.isEmpty())
+        assertEquals(ProductionOutcome.CANONICAL, run(warning.state, listOf(block("Canonical")), due + 1000).events.single().outcome)
+    }
+    @Test fun ongoingProofGetsAdditionalTimeFromItsLastEvent() {
+        val progress = slot.timeMs + 120_000
+        val b = block("ProofCreatePending", proof = progress)
+        val due = progress + ProductionOutcomePolicy.PROGRESS_GRACE_MS
+        val active = run(watching(), listOf(b), due - 1)
+        assertTrue(active.events.isEmpty())
+        val restored = OutcomeStateCodec.decode(OutcomeStateCodec.encode(active.state))
+        assertEquals(ProductionOutcome.NO_RESULT, run(restored, emptyList(), due).events.single().outcome)
+    }
+    @Test fun opportunitiesRemainTrackedAfterLeavingTheFutureSchedule() {
+        val future = ProductionSlot(8, now + 60_000)
+        val state = ProductionOutcomePolicy.reduce(OutcomeState(true), listOf(future), emptyList(), now, true, now).state
+        val due = future.timeMs + ProductionOutcomePolicy.SLOT_MS + ProductionOutcomePolicy.RESULT_GRACE_MS
+        assertEquals(future, ProductionOutcomePolicy.reduce(state, emptyList(), emptyList(), due, true, future.timeMs + ProductionOutcomePolicy.SLOT_MS).events.single().slot)
+    }
+    @Test fun oldUnseenResultsAreNotReplayedAndStateStaysBounded() {
+        val old = block("Missed", time = now - ProductionOutcomePolicy.CATCHUP_MS - 1)
+        assertTrue(run(OutcomeState(true), listOf(old)).events.isEmpty())
+        val lots = (1000L..1500L).map { ProductionSlot(it, now + (it - 999) * 1000) }
+        val reduced = ProductionOutcomePolicy.reduce(watching(), lots, emptyList(), now, true, now)
+        assertTrue(reduced.state.watches.size <= 256)
+        assertEquals(128, reduced.state.watches.count { it.slot.timeMs > now })
+        assertTrue(reduced.state.watches.any { it.slot == slot })
+    }
+    @Test fun malformedOrUnknownStateStartsWithASafeBaseline() {
+        assertEquals(OutcomeState(), OutcomeStateCodec.decode("invalid"))
+        assertEquals(OutcomeState(), OutcomeStateCodec.decode("""{"version":99}"""))
+        assertEquals(OutcomeState(), OutcomeStateCodec.decode(null))
+    }
+}
