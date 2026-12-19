@@ -113,4 +113,13 @@ class ProductionOutcomePolicyTest {
             ProductionOutcomePolicy.reduce(watching(), emptyList(), emptyList(), now, true, now, delay)
         }.isFailure)
     }
+    @Test fun longDelaysRetainUnresolvedSlotsEvenWhenThereAreMoreThan128() {
+        val pending = (1L..400L).map { OutcomeWatch(ProductionSlot(it, now - it * 180_000)) }
+        val reduced = ProductionOutcomePolicy.reduce(OutcomeState(true, pending), emptyList(), emptyList(), now,
+            true, now, 86_400_000)
+        assertTrue(reduced.events.isEmpty())
+        assertEquals(400, reduced.state.watches.size)
+        assertEquals(reduced.state, OutcomeStateCodec.decode(OutcomeStateCodec.encode(reduced.state)))
+        assertTrue(reduced.state.watches.size <= ProductionOutcomePolicy.MAX_WATCHES)
+    }
 }

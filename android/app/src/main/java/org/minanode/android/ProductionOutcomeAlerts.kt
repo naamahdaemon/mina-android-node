@@ -18,9 +18,9 @@ object OutcomeStateCodec {
             .put("slot", w.slot.slot).put("time", w.slot.timeMs).put("progress", w.progressMs).put("lastOutcome", w.lastOutcome?.name)
             .put("sent", JSONArray(w.sent.sortedBy { it.name }.map { it.name }))) } }).toString()
     fun decode(text: String?): OutcomeState = runCatching {
-        require(text != null && text.length <= 131_072)
+        require(text != null && text.length <= 524_288)
         val root = JSONObject(text); require(root.getInt("version") == 1)
-        val array = root.getJSONArray("watches"); require(array.length() <= 256)
+        val array = root.getJSONArray("watches"); require(array.length() <= ProductionOutcomePolicy.MAX_WATCHES)
         OutcomeState(root.getBoolean("initialized"), (0 until array.length()).map { i ->
             val w = array.getJSONObject(i)
             val sent = w.getJSONArray("sent")
