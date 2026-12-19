@@ -11,7 +11,7 @@ class WidgetResourcesTest(unittest.TestCase):
     def test_remote_views_are_inflatable_and_both_have_native_timers(self):
         # RemoteViews accepts only framework classes explicitly annotated for it.
         allowed = {'LinearLayout', 'TextView', 'Chronometer'}
-        for variant in ('compact', 'detailed'):
+        for variant in ('compact', 'detailed', 'wide'):
             tree = ET.parse(RES / f'layout/widget_node_{variant}.xml')
             views = list(tree.iter())
             self.assertTrue(all(v.tag in allowed for v in views))
@@ -24,7 +24,7 @@ class WidgetResourcesTest(unittest.TestCase):
 
     def test_picker_resources_and_translations_resolve(self):
         strings = {v.attrib['name'] for v in ET.parse(RES / 'values/strings.xml').getroot()}
-        for variant in ('compact', 'detailed'):
+        for variant in ('compact', 'detailed', 'wide'):
             provider = ET.parse(RES / f'xml/widget_node_{variant}.xml').getroot()
             self.assertEqual('0', provider.attrib[A + 'updatePeriodMillis'])
             for path in (RES / f'xml/widget_node_{variant}.xml', RES / f'layout/widget_node_{variant}.xml'):
@@ -34,6 +34,15 @@ class WidgetResourcesTest(unittest.TestCase):
                             self.assertIn(value.split('/', 1)[1], strings)
                         elif value.startswith('@layout/'):
                             self.assertTrue((RES / 'layout' / (value.split('/', 1)[1] + '.xml')).is_file())
+
+    def test_wide_layout_supports_the_complete_view_update_contract(self):
+        detailed = ET.parse(RES / 'layout/widget_node_detailed.xml')
+        wide = ET.parse(RES / 'layout/widget_node_wide.xml')
+        required = {v.attrib[A + 'id'] for v in detailed.iter() if A + 'id' in v.attrib}
+        required.remove('@+id/widget_metrics')
+        required.update(('@+id/widget_height', '@+id/widget_peers'))
+        available = {v.attrib[A + 'id'] for v in wide.iter() if A + 'id' in v.attrib}
+        self.assertTrue(required.issubset(available), required - available)
 
 
 if __name__ == '__main__':
