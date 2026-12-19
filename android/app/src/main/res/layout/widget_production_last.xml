@@ -10,15 +10,15 @@
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="—" android:textSize="12sp" android:textColor="#F2EDF8" android:layout_marginTop="8dp" android:id="@+id/pw_transactions" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="10dp">
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1">
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/preparation_seconds" android:textSize="9sp" android:textColor="#C8C1D5" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/preparation_seconds" android:textSize="9sp" android:textColor="#C8C1D5" android:id="@+id/widget_label_preparation_seconds" />
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="—" android:textSize="16sp" android:textColor="#F2EDF8" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="16sp" android:autoSizeStepGranularity="1sp" android:id="@+id/pw_prep" />
             </LinearLayout>
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1">
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/proof_seconds" android:textSize="9sp" android:textColor="#C8C1D5" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/proof_seconds" android:textSize="9sp" android:textColor="#C8C1D5" android:id="@+id/widget_label_proof_seconds" />
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="—" android:textSize="16sp" android:textColor="#F2EDF8" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="16sp" android:autoSizeStepGranularity="1sp" android:id="@+id/pw_proof" />
             </LinearLayout>
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1">
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/delay_seconds" android:textSize="9sp" android:textColor="#C8C1D5" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/delay_seconds" android:textSize="9sp" android:textColor="#C8C1D5" android:id="@+id/widget_label_delay_seconds" />
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="—" android:textSize="16sp" android:textColor="#F2EDF8" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="16sp" android:autoSizeStepGranularity="1sp" android:id="@+id/pw_delay" />
             </LinearLayout>
         </LinearLayout>

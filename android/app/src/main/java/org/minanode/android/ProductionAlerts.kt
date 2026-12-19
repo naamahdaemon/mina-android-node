@@ -45,6 +45,8 @@ class ProductionAlerts(private val context: Context) {
         })
     }
     fun check(network: String, slots: List<ProductionSlot>, nowMs: Long = System.currentTimeMillis()) {
+        val options = NotificationPreferences(context).load()
+        if (!options.allows(NodeNotification.UPCOMING)) { cancel(); return }
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED ||
             !manager.areNotificationsEnabled() || manager.getNotificationChannel(CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE) return
         val valid = slots.map { it.key(network) }.toSet()
@@ -52,13 +54,15 @@ class ProductionAlerts(private val context: Context) {
             .forEach { manager.cancel(it.tag, it.id) }
         val settings = AppearancePreferences(context)
         ProductionAlertPolicy.due(slots, network, nowMs, sent, settings.productionAlertLeadSeconds(),
-            settings.productionAlertReminderSeconds(), lastSentMs).forEach { slot ->
+            if (options.allows(NodeNotification.REMINDERS)) settings.productionAlertReminderSeconds() else null, lastSentMs).forEach { slot ->
+            val type = if (slot.key(network) in sent) NodeNotification.REMINDERS else NodeNotification.UPCOMING
             val open = PendingIntent.getActivity(context, 2,
                 Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             val public = NotificationCompat.Builder(context, CHANNEL).setSmallIcon(R.drawable.ic_node)
                 .setContentTitle(context.getString(R.string.production_alert_title)).setContentText(context.getString(R.string.production_alert_private)).build()
             val notification = NotificationCompat.Builder(context, CHANNEL).setSmallIcon(R.drawable.ic_node)
+                .addExtras(android.os.Bundle().apply { putString(NotificationOptions.TYPE_EXTRA, type.name) })
                 .setContentTitle(context.getString(R.string.production_alert_title))
                 .setContentText(context.getString(R.string.production_alert_body, network, slot.slot, ((slot.timeMs - nowMs + 999) / 1000)))
                 .setContentIntent(open).setAutoCancel(true).setOnlyAlertOnce(false)

@@ -434,7 +434,7 @@
     <string name="pw_trend_description">%1$s trend over observed samples</string>
     <string name="outcome_channel_canonical">Canonical blocks produced</string>
     <string name="outcome_channel_other">Production issues and unconfirmed results</string>
-    <string name="outcome_help">Production results use two separate Android notification channels: canonical blocks, and other outcomes. You can mute either channel in Android notification settings. Alerts are deduplicated across restarts. An unresolved slot is checked five minutes after its end, with extra time for ongoing work; results are observed only while the node is running and its API is available.</string>
+    <string name="outcome_help">Production results use two separate Android notification channels: canonical blocks, and other outcomes. You can mute either channel in Android notification settings. Alerts are deduplicated across restarts. An unresolved slot is checked after the delay configured in the app, with extra time for ongoing work; results are observed only while the node is running and its API is available.</string>
     <string name="outcome_title_canonical">Mina · Canonical block observed</string>
     <string name="outcome_title_other">Mina · Production outcome</string>
     <string name="outcome_title_unknown">Mina · Result not confirmed</string>
@@ -453,4 +453,21 @@
     <string name="outcome_reason_proof">Reason: proof generation failed.</string>
     <string name="outcome_reason_expired">Reason: the won slot expired before production began.</string>
     <string name="outcome_reason_epoch">Reason: epoch data changed.</string>
+    <string name="ns_title">Notifications</string>
+    <string name="ns_immediate">Switches apply immediately, including while the node runs. Disabled results are not replayed when re-enabled.</string>
+    <string name="ns_upcoming">Upcoming production slot</string>
+    <string name="ns_reminders">Pre-slot reminders</string>
+    <string name="ns_canonical">Canonical block</string>
+    <string name="ns_orphaned">Non-canonical / orphaned block</string>
+    <string name="ns_missed">Missed slot</string>
+    <string name="ns_discarded">Discarded attempt</string>
+    <string name="ns_lost_tie">Explicit lost tie</string>
+    <string name="ns_no_result">Slot with no confirmed result</string>
+    <string name="ns_reminder_dependency">Reminders require upcoming-slot alerts and a lead time greater than one second. Existing reminder intervals are retained.</string>
+    <string name="ns_reminder_range">Positive seconds, strictly below the initial lead time. Save to apply timing changes.</string>
+    <string name="ns_delay">No-result delay after slot end (minutes)</string>
+    <string name="ns_delay_help">0–1440 minutes after the three-minute slot ends. Default: 5. Ongoing work remains protected until 15 minutes after its latest event. A synced node and advanced chain tip are still required.</string>
+    <string name="ns_delay_current">Applied no-result delay: %1$d min</string>
+    <string name="ns_android_help">Android permission, channel mute settings and Do Not Disturb still apply. The ongoing node-service notification is required while running and is not controlled by these switches.</string>
+    <string name="ns_android_settings">Android notification settings</string>
 </resources>

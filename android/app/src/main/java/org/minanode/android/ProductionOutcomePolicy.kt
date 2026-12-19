@@ -24,7 +24,8 @@ object ProductionOutcomePolicy {
         else -> null // Produced/Committed/proof pending do not establish canonicality or failure.
     }
     fun reduce(previous: OutcomeState, announced: List<ProductionSlot>, blocks: List<ProducedBlock>, now: Long,
-        synced: Boolean, tipTimeMs: Long?): OutcomeReduction {
+        synced: Boolean, tipTimeMs: Long?, resultGraceMs: Long = RESULT_GRACE_MS): OutcomeReduction {
+        require(resultGraceMs in 0..86_400_000L)
         fun valid(slot: ProductionSlot) = slot.slot >= 0 && slot.timeMs > 0
         val watches = previous.watches.filter { valid(it.slot) && it.slot.timeMs >= now - RETAIN_MS }
             .associateBy { it.slot.slot }.toMutableMap()
@@ -58,9 +59,9 @@ object ProductionOutcomePolicy {
         watches.values.toList().forEach { watch ->
             if (watch.sent.isNotEmpty() || !previous.initialized || !synced || tipTimeMs == null) return@forEach
             val end = watch.slot.timeMs + SLOT_MS
-            val due = maxOf(end + RESULT_GRACE_MS, watch.progressMs?.plus(PROGRESS_GRACE_MS) ?: Long.MIN_VALUE)
+            val due = maxOf(end + resultGraceMs, watch.progressMs?.plus(PROGRESS_GRACE_MS) ?: Long.MIN_VALUE)
             if (now >= due && tipTimeMs >= end) {
-                if (now - watch.slot.timeMs in 0..CATCHUP_MS)
+                if (now - watch.slot.timeMs in 0..(CATCHUP_MS + resultGraceMs))
                     events += OutcomeEvent(watch.slot, ProductionOutcome.NO_RESULT, latest[watch.slot.slot])
                 watches[watch.slot.slot] = watch.copy(sent = watch.sent + ProductionOutcome.NO_RESULT)
             }

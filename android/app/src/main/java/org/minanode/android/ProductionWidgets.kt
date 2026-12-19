@@ -47,6 +47,7 @@ object ProductionWidgets {
             else -> R.layout.widget_production_summary
         }
         val view = RemoteViews(context.packageName, layout)
+        WidgetLanguage.applyStrings(context, view, layout)
         view.setOnClickPendingIntent(R.id.widget_root, open(context))
         view.setOnClickPendingIntent(R.id.pw_action, open(context))
         view.setTextViewText(R.id.pw_network, data.optString("network", "—").uppercase())

@@ -7,9 +7,6 @@ import android.os.LocaleList
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -55,6 +52,7 @@ class AppearancePreferences(private val context: Context) {
         require(value in listOf("en", "fr"))
         if (language() != value) requireNotNull(context.getSystemService(LocaleManager::class.java))
             .applicationLocales = LocaleList.forLanguageTags(value)
+        NodeWidgets.refresh(context, value)
     }
     fun activityTheme() = if (dark()) android.R.style.Theme_Material_NoActionBar
         else android.R.style.Theme_Material_Light_NoActionBar
@@ -73,14 +71,8 @@ fun MinaTheme(dark: Boolean, fullscreen: Boolean = false, content: @Composable (
 }
 
 @Composable
-fun AppearanceSettings(language: String, dark: Boolean, enabled: Boolean, fullscreen: Boolean, alertLeadSeconds: Int, alertReminderSeconds: Int?,
-    onLanguage: (String) -> Unit, onDark: (Boolean) -> Unit, onFullscreen: (Boolean) -> Unit, onAlertTiming: (Int, Int?) -> Unit) {
-    var leadInput by rememberSaveable(alertLeadSeconds) { mutableStateOf(alertLeadSeconds.toString()) }
-    var reminderInput by rememberSaveable(alertReminderSeconds) { mutableStateOf(alertReminderSeconds?.toString().orEmpty()) }
-    val parsedLead = leadInput.toIntOrNull()?.takeIf { it in 1..3600 }
-    val reminderBlank = reminderInput.isBlank()
-    val parsedReminder = reminderInput.toIntOrNull()
-    val reminderValid = reminderBlank || (parsedReminder != null && parsedLead != null && parsedReminder in 1 until parsedLead)
+fun AppearanceSettings(language: String, dark: Boolean, enabled: Boolean, fullscreen: Boolean,
+    onLanguage: (String) -> Unit, onDark: (Boolean) -> Unit, onFullscreen: (Boolean) -> Unit) {
     val darkLabel = stringResource(R.string.dark_theme)
     val fullscreenLabel = stringResource(R.string.fullscreen)
     Card(Modifier.fillMaxWidth()) {
@@ -109,24 +101,6 @@ fun AppearanceSettings(language: String, dark: Boolean, enabled: Boolean, fullsc
                 Switch(fullscreen, onFullscreen, enabled = enabled,
                     modifier = Modifier.semantics { contentDescription = fullscreenLabel })
             }
-            OutlinedTextField(leadInput, { leadInput = it }, Modifier.fillMaxWidth(), enabled = enabled, singleLine = true,
-                label = { Text(stringResource(R.string.production_alert_lead)) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                isError = parsedLead == null,
-                supportingText = { Text(stringResource(R.string.production_alert_lead_range)) })
-            Text(stringResource(R.string.production_alert_lead_current, alertLeadSeconds), style = MaterialTheme.typography.bodySmall)
-            OutlinedTextField(reminderInput, { reminderInput = it }, Modifier.fillMaxWidth(), enabled = enabled, singleLine = true,
-                label = { Text(stringResource(R.string.production_alert_reminder)) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                isError = !reminderValid,
-                supportingText = { Text(stringResource(R.string.production_alert_reminder_help)) })
-            Text(if (alertReminderSeconds == null) stringResource(R.string.production_alert_reminder_off)
-                else stringResource(R.string.production_alert_reminder_current, alertReminderSeconds), style = MaterialTheme.typography.bodySmall)
-            Button(enabled = enabled && parsedLead != null && reminderValid &&
-                (parsedLead != alertLeadSeconds || (if (reminderBlank) null else parsedReminder) != alertReminderSeconds),
-                onClick = { parsedLead?.let { onAlertTiming(it, if (reminderBlank) null else parsedReminder) } }) { Text(stringResource(R.string.save)) }
-            Text(stringResource(R.string.production_alert_help), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.outcome_help), style = MaterialTheme.typography.bodySmall)
             Text(stringResource(R.string.appearance_help), style = MaterialTheme.typography.bodySmall)
         }
     }

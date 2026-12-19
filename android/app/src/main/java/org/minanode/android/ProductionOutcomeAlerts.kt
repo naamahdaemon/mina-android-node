@@ -48,7 +48,8 @@ class ProductionOutcomeAlerts(private val context: Context) {
         require(network in listOf("mainnet", "devnet"))
         val previous = states.getOrPut(network) { OutcomeStateCodec.decode(prefs.getString("state:$network", null)) }
         val reduced = ProductionOutcomePolicy.reduce(previous, monitor.upcomingSlots, monitor.blocks, now,
-            status.phase.split(" · ").firstOrNull() == "Synced", status.bestTipTimestampMs)
+            status.phase.split(" · ").firstOrNull() == "Synced", status.bestTipTimestampMs,
+            NotificationPreferences(context).load().noResultMinutes * 60_000L)
         if (previous != reduced.state) {
             // Persist first for at-most-once alerts across process restarts. Disabled channels do not accumulate a backlog.
             if (!prefs.edit().putString("state:$network", OutcomeStateCodec.encode(reduced.state)).commit()) return
@@ -64,6 +65,7 @@ class ProductionOutcomeAlerts(private val context: Context) {
         val tag = "mina-outcome:$network:${event.slot.slot}:${event.slot.timeMs}"
         // A late canonical result replaces the unresolved warning; a reorg replaces the earlier canonical banner.
         manager.cancel(tag, ID)
+        if (!NotificationPreferences(context).load().allows(event.outcome)) return
         if (manager.getNotificationChannel(channel)?.importance == NotificationManager.IMPORTANCE_NONE) return
         val title = context.getString(when (event.outcome) {
             ProductionOutcome.CANONICAL -> R.string.outcome_title_canonical
@@ -86,6 +88,7 @@ class ProductionOutcomeAlerts(private val context: Context) {
         val public = NotificationCompat.Builder(context, channel).setSmallIcon(R.drawable.ic_node)
             .setContentTitle(context.getString(R.string.outcome_public_title)).setContentText(context.getString(R.string.outcome_public_body)).build()
         val notification = NotificationCompat.Builder(context, channel).setSmallIcon(R.drawable.ic_node)
+            .addExtras(android.os.Bundle().apply { putString(NotificationOptions.TYPE_EXTRA, event.outcome.name) })
             .setContentTitle(title).setContentText(body).setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setContentIntent(open).setAutoCancel(true).setOnlyAlertOnce(false)
             .setColor(if (canonical) 0xFF53D9BC.toInt() else 0xFFFFB4AB.toInt())

@@ -90,4 +90,27 @@ class ProductionOutcomePolicyTest {
         assertEquals(OutcomeState(), OutcomeStateCodec.decode("""{"version":99}"""))
         assertEquals(OutcomeState(), OutcomeStateCodec.decode(null))
     }
+    @Test fun configurableDelaySupportsZeroAndTwentyFourHoursWithoutSilentlyExpiringTheWatch() {
+        for (grace in listOf(0L, 86_400_000L)) {
+            val due = slot.timeMs + ProductionOutcomePolicy.SLOT_MS + grace
+            assertTrue(ProductionOutcomePolicy.reduce(watching(), emptyList(), emptyList(), due - 1,
+                true, due, grace).events.isEmpty())
+            assertEquals(ProductionOutcome.NO_RESULT, ProductionOutcomePolicy.reduce(watching(), emptyList(), emptyList(), due,
+                true, due, grace).events.single().outcome)
+        }
+    }
+    @Test fun shorteningTheConfiguredDelayDoesNotBypassOngoingWorkProtection() {
+        val progress = slot.timeMs + 120_000
+        val b = block("ProofCreatePending", proof = progress)
+        val due = progress + ProductionOutcomePolicy.PROGRESS_GRACE_MS
+        val pending = ProductionOutcomePolicy.reduce(watching(), emptyList(), listOf(b), due - 1, true, due, 0)
+        assertTrue(pending.events.isEmpty())
+        assertEquals(ProductionOutcome.NO_RESULT, ProductionOutcomePolicy.reduce(pending.state, emptyList(), listOf(b), due,
+            true, due, 0).events.single().outcome)
+    }
+    @Test fun invalidConfiguredDelaysAreRejected() {
+        for (delay in listOf(-1L, 86_400_001L)) assertTrue(runCatching {
+            ProductionOutcomePolicy.reduce(watching(), emptyList(), emptyList(), now, true, now, delay)
+        }.isFailure)
+    }
 }

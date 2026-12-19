@@ -7,22 +7,22 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:orientation="vertical" android:layout_weight="1">
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="—" android:textSize="11sp" android:textColor="#C8C1D5" android:id="@+id/pw_history_count" />
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="—" android:textSize="36sp" android:textColor="#53D9BC" android:textStyle="bold" android:id="@+id/pw_percentage" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/pw_rate" android:textSize="11sp" android:textColor="#C8C1D5" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/pw_rate" android:textSize="11sp" android:textColor="#C8C1D5" android:id="@+id/widget_label_pw_rate" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:paddingEnd="4dp">
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/block_canonical" android:textSize="8sp" android:textColor="#C8C1D5" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/block_canonical" android:textSize="8sp" android:textColor="#C8C1D5" android:id="@+id/widget_label_block_canonical" />
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="—" android:textSize="20sp" android:textColor="#F2EDF8" android:id="@+id/pw_count_canonical" />
             </LinearLayout>
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:paddingEnd="4dp">
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/block_orphaned" android:textSize="8sp" android:textColor="#C8C1D5" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/block_orphaned" android:textSize="8sp" android:textColor="#C8C1D5" android:id="@+id/widget_label_block_orphaned" />
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="—" android:textSize="20sp" android:textColor="#F2EDF8" android:id="@+id/pw_count_orphaned" />
             </LinearLayout>
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:paddingEnd="4dp">
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/block_discarded" android:textSize="8sp" android:textColor="#C8C1D5" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/block_discarded" android:textSize="8sp" android:textColor="#C8C1D5" android:id="@+id/widget_label_block_discarded" />
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="—" android:textSize="20sp" android:textColor="#F2EDF8" android:id="@+id/pw_count_discarded" />
             </LinearLayout>
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:paddingEnd="4dp">
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/block_missed" android:textSize="8sp" android:textColor="#C8C1D5" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/block_missed" android:textSize="8sp" android:textColor="#C8C1D5" android:id="@+id/widget_label_block_missed" />
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="—" android:textSize="20sp" android:textColor="#F2EDF8" android:id="@+id/pw_count_missed" />
             </LinearLayout>
         </LinearLayout>
