@@ -15,7 +15,7 @@ import org.json.JSONObject
 object OutcomeStateCodec {
     fun encode(state: OutcomeState): String = JSONObject().put("version", 1).put("initialized", state.initialized)
         .put("watches", JSONArray().also { a -> state.watches.forEach { w -> a.put(JSONObject()
-            .put("slot", w.slot.slot).put("time", w.slot.timeMs).put("progress", w.progressMs)
+            .put("slot", w.slot.slot).put("time", w.slot.timeMs).put("progress", w.progressMs).put("lastOutcome", w.lastOutcome?.name)
             .put("sent", JSONArray(w.sent.sortedBy { it.name }.map { it.name }))) } }).toString()
     fun decode(text: String?): OutcomeState = runCatching {
         require(text != null && text.length <= 131_072)
@@ -26,7 +26,8 @@ object OutcomeStateCodec {
             val sent = w.getJSONArray("sent")
             OutcomeWatch(ProductionSlot(w.getLong("slot"), w.getLong("time")),
                 (0 until sent.length()).mapNotNull { runCatching { ProductionOutcome.valueOf(sent.getString(it)) }.getOrNull() }.toSet(),
-                w.optLong("progress", -1).takeIf { it > 0 })
+                w.optLong("progress", -1).takeIf { it > 0 },
+                runCatching { ProductionOutcome.valueOf(w.optString("lastOutcome")) }.getOrNull())
         })
     }.getOrElse { OutcomeState() }
 }

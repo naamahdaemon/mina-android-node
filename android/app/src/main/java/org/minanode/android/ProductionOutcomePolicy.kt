@@ -1,7 +1,8 @@
 package org.minanode.android
 
 enum class ProductionOutcome { CANONICAL, ORPHANED, MISSED, DISCARDED, LOST_TIE, NO_RESULT }
-data class OutcomeWatch(val slot: ProductionSlot, val sent: Set<ProductionOutcome> = emptySet(), val progressMs: Long? = null)
+data class OutcomeWatch(val slot: ProductionSlot, val sent: Set<ProductionOutcome> = emptySet(), val progressMs: Long? = null,
+    val lastOutcome: ProductionOutcome? = null)
 data class OutcomeState(val initialized: Boolean = false, val watches: List<OutcomeWatch> = emptyList())
 data class OutcomeEvent(val slot: ProductionSlot, val outcome: ProductionOutcome, val block: ProducedBlock?)
 data class OutcomeReduction(val state: OutcomeState, val events: List<OutcomeEvent>)
@@ -41,12 +42,13 @@ object ProductionOutcomePolicy {
             var watch = if (old != null && old.slot.timeMs == time) old else OutcomeWatch(ProductionSlot(block.slot, time))
             val result = outcome(block)
             if (result != null) {
-                if (result !in watch.sent) {
+                if (result !in watch.sent || (watch.lastOutcome != null && watch.lastOutcome != result)) {
                     // Seed historical results on first use; remember them without a notification storm.
                     if (previous.initialized && (now - time in 0..CATCHUP_MS || watch.sent.isNotEmpty()))
                         events += OutcomeEvent(watch.slot, result, block)
                     watch = watch.copy(sent = watch.sent + result)
                 }
+                watch = watch.copy(lastOutcome = result)
             } else {
                 val progress = ProducerPowerPolicy.latestEvent(block)
                 if (progress != null && progress > (watch.progressMs ?: 0)) watch = watch.copy(progressMs = progress)

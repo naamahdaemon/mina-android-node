@@ -45,6 +45,10 @@ class ProductionOutcomePolicyTest {
         val orphaned = run(canonical, listOf(block("Orphaned")))
         assertEquals(ProductionOutcome.ORPHANED, orphaned.events.single().outcome)
         assertTrue(run(orphaned.state, listOf(block("Orphaned"))).events.isEmpty())
+        val restored = OutcomeStateCodec.decode(OutcomeStateCodec.encode(orphaned.state))
+        val recovered = run(restored, listOf(block("Canonical")))
+        assertEquals(ProductionOutcome.CANONICAL, recovered.events.single().outcome)
+        assertTrue(run(recovered.state, listOf(block("Canonical"))).events.isEmpty())
     }
     @Test fun unresolvedSlotsRequireGraceSyncAndAnAdvancedChain() {
         val due = slot.timeMs + ProductionOutcomePolicy.SLOT_MS + ProductionOutcomePolicy.RESULT_GRACE_MS
