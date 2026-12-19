@@ -394,4 +394,10 @@
     <string name="widget_at">At %1$s · local time</string>
     <string name="widget_updated">Updated %1$s · Tap to open</string>
     <string name="widget_api_pending">Node API unavailable</string>
+    <string name="widget_wide_name">Mina Node · Wide overview</string>
+    <string name="widget_wide_description">Full overview in two columns: status and next slot on the left; height, peers and automatic wake or sleep on the right.</string>
+    <string name="widget_next_label">NEXT SLOT</string>
+    <string name="widget_energy_label">ENERGY MANAGEMENT</string>
+    <string name="widget_open_short">Open app ›</string>
+    <string name="widget_updated_short">Updated %1$s</string>
 </resources>

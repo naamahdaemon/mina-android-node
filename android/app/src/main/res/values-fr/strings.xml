@@ -394,4 +394,10 @@
     <string name="widget_at">À %1$s · heure locale</string>
     <string name="widget_updated">Actualisé à %1$s · Toucher pour ouvrir</string>
     <string name="widget_api_pending">API du nœud indisponible</string>
+    <string name="widget_wide_name">Mina Node · Vue panoramique</string>
+    <string name="widget_wide_description">Vue complète sur deux colonnes : statut et prochain slot à gauche ; hauteur, peers et réveil ou veille automatique à droite.</string>
+    <string name="widget_next_label">PROCHAIN SLOT</string>
+    <string name="widget_energy_label">GESTION D’ÉNERGIE</string>
+    <string name="widget_open_short">Ouvrir l’app ›</string>
+    <string name="widget_updated_short">Actualisé à %1$s</string>
 </resources>

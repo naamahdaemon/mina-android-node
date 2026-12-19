@@ -22,6 +22,7 @@ import java.util.Date
 
 class CompactNodeWidget : NodeWidgetProvider()
 class DetailedNodeWidget : NodeWidgetProvider()
+class WideNodeWidget : NodeWidgetProvider()
 
 open class NodeWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = NodeWidgets.refresh(context)
@@ -38,7 +39,7 @@ open class NodeWidgetProvider : AppWidgetProvider() {
 object NodeWidgets {
     const val TICK = "org.minanode.android.WIDGET_TICK"
     private const val STORE = "node-widget"
-    private val providers = listOf(CompactNodeWidget::class.java, DetailedNodeWidget::class.java)
+    private val providers = listOf(CompactNodeWidget::class.java, DetailedNodeWidget::class.java, WideNodeWidget::class.java)
 
     fun observe(context: Context, scope: CoroutineScope): Job = scope.launch {
         while (true) {
@@ -91,12 +92,19 @@ object NodeWidgets {
         val usable = fresh && (run == RunPhase.SUSPENDED || (run == RunPhase.RUNNING && data.optBoolean("api")))
         providers.forEach { provider ->
             manager.getAppWidgetIds(ComponentName(context, provider)).forEach { id ->
-                val detail = provider == DetailedNodeWidget::class.java
-                val view = RemoteViews(context.packageName, if (detail) R.layout.widget_node_detailed else R.layout.widget_node_compact)
+                val detail = provider != CompactNodeWidget::class.java
+                val wide = provider == WideNodeWidget::class.java
+                val layout = when (provider) {
+                    WideNodeWidget::class.java -> R.layout.widget_node_wide
+                    DetailedNodeWidget::class.java -> R.layout.widget_node_detailed
+                    else -> R.layout.widget_node_compact
+                }
+                val view = RemoteViews(context.packageName, layout)
                 val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
                 view.setOnClickPendingIntent(R.id.widget_root, open)
-                view.setTextViewText(R.id.widget_network, "MINA NODE · ${data.optString("network", "—").uppercase()}")
+                val network = data.optString("network", "—").uppercase()
+                view.setTextViewText(R.id.widget_network, if (wide) network else "MINA NODE · $network")
                 val status = when {
                     !data.has("run") -> context.getString(R.string.widget_wait)
                     active && !fresh -> context.getString(R.string.widget_stale)
@@ -116,10 +124,15 @@ object NodeWidgets {
                     run == RunPhase.ERROR -> "#FFB4AB"
                     else -> "#DDD8E7"
                 }))
+                if (wide) view.setInt(R.id.widget_status, "setBackgroundResource",
+                    if (usable && run == RunPhase.RUNNING && data.optString("phase").startsWith("Synced"))
+                        R.drawable.widget_badge_synced else R.drawable.widget_badge)
                 val array = data.optJSONArray("slots") ?: JSONArray()
                 val next = if (usable) (0 until array.length()).mapNotNull { array.optJSONObject(it) }
                     .filter { it.optLong("time") > now && it.optLong("slot", -1) >= 0 }.minByOrNull { it.optLong("time") } else null
-                view.setTextViewText(R.id.widget_slot, if (next != null) context.getString(R.string.widget_slot, next.optLong("slot"))
+                view.setTextViewText(R.id.widget_slot, if (next != null) {
+                    if (wide) "#${next.optLong("slot")}" else context.getString(R.string.widget_slot, next.optLong("slot"))
+                }
                     else context.getString(if (usable) R.string.no_next_slot else R.string.widget_open))
                 timer(view, R.id.widget_slot_timer, next?.optLong("time"), now)
                 val reason = runCatching { SuspensionReason.valueOf(data.optString("reason")) }.getOrDefault(SuspensionReason.OFF)
@@ -145,14 +158,18 @@ object NodeWidgets {
                 timer(view, R.id.widget_power_timer, deadline, now)
                 if (detail) {
                     view.setTextViewText(R.id.widget_slot_time, next?.let { context.getString(R.string.widget_at, clock(it.optLong("time"))) } ?: "—")
-                    view.setTextViewText(R.id.widget_metrics, context.getString(R.string.widget_metrics,
-                        if (usable && data.has("height")) data.optLong("height").toString() else "—",
-                        if (usable) data.optInt("peers").toString() else "—"))
+                    val height = if (usable && data.has("height")) data.optLong("height").toString() else "—"
+                    val peers = if (usable) data.optInt("peers").toString() else "—"
+                    if (wide) {
+                        view.setTextViewText(R.id.widget_height, height)
+                        view.setTextViewText(R.id.widget_peers, peers)
+                    } else view.setTextViewText(R.id.widget_metrics, context.getString(R.string.widget_metrics, height, peers))
                     view.setTextViewText(R.id.widget_power_time, deadline?.let { context.getString(R.string.widget_at, clock(it)) }
                         ?: context.getString(if (usable) R.string.widget_estimate else R.string.widget_open))
                 }
                 view.setTextViewText(R.id.widget_updated, if (active && !fresh) context.getString(R.string.widget_stale_help)
-                    else data.optLong("wall").takeIf { it > 0 }?.let { context.getString(R.string.widget_updated, clock(it)) }
+                    else data.optLong("wall").takeIf { it > 0 }?.let {
+                        context.getString(if (wide) R.string.widget_updated_short else R.string.widget_updated, clock(it)) }
                         ?: context.getString(R.string.widget_open))
                 manager.updateAppWidget(id, view)
             }
