@@ -13,6 +13,7 @@ object ProductionOutcomePolicy {
     const val RESULT_GRACE_MS = 300_000L
     const val PROGRESS_GRACE_MS = 900_000L
     const val CATCHUP_MS = 3_600_000L
+    const val MAX_WATCHES = 768
     private const val RETAIN_MS = 7 * 86_400_000L
     private fun normalized(value: String) = value.filter { it.isLetter() }.lowercase()
     fun outcome(block: ProducedBlock): ProductionOutcome? = when (normalized(block.status)) {
@@ -24,7 +25,8 @@ object ProductionOutcomePolicy {
         else -> null // Produced/Committed/proof pending do not establish canonicality or failure.
     }
     fun reduce(previous: OutcomeState, announced: List<ProductionSlot>, blocks: List<ProducedBlock>, now: Long,
-        synced: Boolean, tipTimeMs: Long?): OutcomeReduction {
+        synced: Boolean, tipTimeMs: Long?, resultGraceMs: Long = RESULT_GRACE_MS): OutcomeReduction {
+        require(resultGraceMs in 0..86_400_000L)
         fun valid(slot: ProductionSlot) = slot.slot >= 0 && slot.timeMs > 0
         val watches = previous.watches.filter { valid(it.slot) && it.slot.timeMs >= now - RETAIN_MS }
             .associateBy { it.slot.slot }.toMutableMap()
@@ -34,7 +36,7 @@ object ProductionOutcomePolicy {
             if (old == null || old.slot.timeMs != slot.timeMs) watches[slot.slot] = OutcomeWatch(slot)
         }
         val latest = blocks.filter { it.status != "Scheduled" }.distinctBy { it.slot }.associateBy { it.slot }
-        latest.values.sortedByDescending { it.slot }.take(128).forEach { block ->
+        latest.values.sortedByDescending { it.slot }.take(512).forEach { block ->
             val old = watches[block.slot]
             val time = block.slotTimeMs ?: old?.slot?.timeMs ?: block.producedMs
             if (time == null || time <= 0 || block.slot < 0) return@forEach
@@ -58,14 +60,17 @@ object ProductionOutcomePolicy {
         watches.values.toList().forEach { watch ->
             if (watch.sent.isNotEmpty() || !previous.initialized || !synced || tipTimeMs == null) return@forEach
             val end = watch.slot.timeMs + SLOT_MS
-            val due = maxOf(end + RESULT_GRACE_MS, watch.progressMs?.plus(PROGRESS_GRACE_MS) ?: Long.MIN_VALUE)
+            val due = maxOf(end + resultGraceMs, watch.progressMs?.plus(PROGRESS_GRACE_MS) ?: Long.MIN_VALUE)
             if (now >= due && tipTimeMs >= end) {
-                if (now - watch.slot.timeMs in 0..CATCHUP_MS)
+                if (now - watch.slot.timeMs in 0..(CATCHUP_MS + resultGraceMs))
                     events += OutcomeEvent(watch.slot, ProductionOutcome.NO_RESULT, latest[watch.slot.slot])
                 watches[watch.slot.slot] = watch.copy(sent = watch.sent + ProductionOutcome.NO_RESULT)
             }
         }
-        val retained = (watches.values.filter { it.slot.timeMs <= now }.sortedByDescending { it.slot.timeMs }.take(128) +
+        val past = watches.values.filter { it.slot.timeMs <= now }
+        val pending = past.filter { it.sent.isEmpty() && now <= maxOf(it.slot.timeMs + SLOT_MS + resultGraceMs + CATCHUP_MS,
+            it.progressMs?.plus(PROGRESS_GRACE_MS + CATCHUP_MS) ?: 0) }.sortedByDescending { it.slot.timeMs }.take(512)
+        val retained = (pending + past.filter { it.sent.isNotEmpty() }.sortedByDescending { it.slot.timeMs }.take(128) +
             watches.values.filter { it.slot.timeMs > now }.sortedBy { it.slot.timeMs }.take(128)).sortedBy { it.slot.timeMs }
         val keys = retained.map { it.slot }.toSet()
         return OutcomeReduction(OutcomeState(true, retained), events.filter { it.slot in keys })

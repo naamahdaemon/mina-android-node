@@ -10,6 +10,16 @@ A = '{http://schemas.android.com/apk/res/android}'
 class WidgetResourcesTest(unittest.TestCase):
     variants = ('attempts', 'timings', 'last', 'health', 'summary')
 
+    def test_every_translatable_widget_label_can_be_rebound_in_the_app_language(self):
+        for path in (RES / 'layout').glob('widget*.xml'):
+            ids = []
+            for view in ET.parse(path).iter():
+                if A + 'id' in view.attrib:
+                    ids.append(view.attrib[A + 'id'])
+                if view.tag == 'TextView' and view.attrib.get(A + 'text', '').startswith('@string/'):
+                    self.assertIn(A + 'id', view.attrib, f'{path.name}: {view.attrib[A + "text"]}')
+            self.assertEqual(len(ids), len(set(ids)), path.name)
+
     def test_production_widgets_can_inflate_and_resolve_resources(self):
         strings = {v.attrib['name'] for v in ET.parse(RES / 'values/strings.xml').getroot()}
         allowed = {'LinearLayout', 'TextView', 'ImageView'}

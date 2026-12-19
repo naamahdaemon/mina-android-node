@@ -218,11 +218,12 @@ class MainActivity : ComponentActivity() {
                                 .padding(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                         if (current == NodePage.SETTINGS) NavigationSettings(appearance, hamburger, onHamburger = { hamburger = it; appearance.setHamburger(it) },
                             onAndroidSettings = { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) })
-                        if (current == NodePage.SETTINGS) AppearanceSettings(appearance.language(), dark, !preparingStart, fullscreen, alertLeadSeconds, alertReminderSeconds,
+                        if (current == NodePage.SETTINGS) AppearanceSettings(appearance.language(), dark, !preparingStart, fullscreen,
                             onLanguage = { appearance.setLanguage(it) },
                             onDark = { appearance.setDark(it); dark = it; setTheme(appearance.activityTheme()) },
-                            onFullscreen = { appearance.setFullscreen(it); fullscreen = it },
-                            onAlertTiming = { lead, reminder ->
+                            onFullscreen = { appearance.setFullscreen(it); fullscreen = it })
+                        if (current == NodePage.SETTINGS) NotificationSettings(!preparingStart, alertLeadSeconds, alertReminderSeconds,
+                            onTiming = { lead, reminder ->
                                 appearance.setProductionAlertTiming(lead, reminder)
                                 alertLeadSeconds = lead; alertReminderSeconds = reminder })
                         if (current == NodePage.SETTINGS) TextButton(onClick = {

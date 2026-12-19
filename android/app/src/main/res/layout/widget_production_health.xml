@@ -7,22 +7,22 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:orientation="vertical" android:layout_weight="1">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:paddingEnd="4dp">
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/pw_ram" android:textSize="9sp" android:textColor="#C8C1D5" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/pw_ram" android:textSize="9sp" android:textColor="#C8C1D5" android:id="@+id/widget_label_pw_ram" />
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="—" android:textSize="19sp" android:textColor="#F2EDF8" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="19sp" android:autoSizeStepGranularity="1sp" android:id="@+id/pw_ram" />
                 <ImageView android:id="@+id/pw_ram_plot" android:layout_width="match_parent" android:layout_height="55dp" android:scaleType="fitXY" android:adjustViewBounds="false" />
             </LinearLayout>
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:paddingEnd="4dp">
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/pw_cpu" android:textSize="9sp" android:textColor="#C8C1D5" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/pw_cpu" android:textSize="9sp" android:textColor="#C8C1D5" android:id="@+id/widget_label_pw_cpu" />
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="—" android:textSize="19sp" android:textColor="#F2EDF8" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="19sp" android:autoSizeStepGranularity="1sp" android:id="@+id/pw_cpu" />
                 <ImageView android:id="@+id/pw_cpu_plot" android:layout_width="match_parent" android:layout_height="55dp" android:scaleType="fitXY" android:adjustViewBounds="false" />
             </LinearLayout>
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:paddingEnd="4dp">
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/pw_temperature" android:textSize="9sp" android:textColor="#C8C1D5" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/pw_temperature" android:textSize="9sp" android:textColor="#C8C1D5" android:id="@+id/widget_label_pw_temperature" />
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="—" android:textSize="19sp" android:textColor="#F2EDF8" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="19sp" android:autoSizeStepGranularity="1sp" android:id="@+id/pw_temperature" />
                 <ImageView android:id="@+id/pw_temperature_plot" android:layout_width="match_parent" android:layout_height="55dp" android:scaleType="fitXY" android:adjustViewBounds="false" />
             </LinearLayout>
         </LinearLayout>
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/pw_trends" android:textSize="10sp" android:textColor="#C8C1D5" android:layout_marginTop="8dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/pw_trends" android:textSize="10sp" android:textColor="#C8C1D5" android:layout_marginTop="8dp" android:id="@+id/widget_label_pw_trends" />
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="—" android:textSize="12sp" android:textColor="#F2EDF8" android:background="@drawable/widget_power_panel" android:padding="10dp" android:layout_marginTop="10dp" android:id="@+id/pw_health_meta" />
     </LinearLayout>
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="—" android:textSize="10sp" android:textColor="#FFD75A" android:layout_marginTop="6dp" android:maxLines="3" android:id="@+id/pw_message" />

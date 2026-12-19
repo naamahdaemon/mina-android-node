@@ -434,7 +434,7 @@
     <string name="pw_trend_description">Tendance %1$s sur les mesures observées</string>
     <string name="outcome_channel_canonical">Blocs canoniques produits</string>
     <string name="outcome_channel_other">Production non aboutie et résultats non confirmés</string>
-    <string name="outcome_help">Les résultats utilisent deux canaux de notification Android distincts : blocs canoniques et autres résultats. Vous pouvez désactiver chaque canal dans les réglages de notification Android. Les alertes ne sont pas répétées au redémarrage. Un slot sans conclusion est vérifié cinq minutes après sa fin, avec un délai supplémentaire pour un travail en cours ; les résultats ne sont observés que lorsque le nœud fonctionne et que son API est disponible.</string>
+    <string name="outcome_help">Les résultats utilisent deux canaux de notification Android distincts : blocs canoniques et autres résultats. Vous pouvez désactiver chaque canal dans les réglages de notification Android. Les alertes ne sont pas répétées au redémarrage. Un slot sans conclusion est vérifié après le délai configuré dans l’application, avec un délai supplémentaire pour un travail en cours ; les résultats ne sont observés que lorsque le nœud fonctionne et que son API est disponible.</string>
     <string name="outcome_title_canonical">Mina · Bloc canonique observé</string>
     <string name="outcome_title_other">Mina · Production non aboutie</string>
     <string name="outcome_title_unknown">Mina · Résultat non confirmé</string>
@@ -453,4 +453,21 @@
     <string name="outcome_reason_proof">Motif : la génération de la preuve a échoué.</string>
     <string name="outcome_reason_expired">Motif : le slot remporté a expiré avant le début de la production.</string>
     <string name="outcome_reason_epoch">Motif : les données de l’époque ont changé.</string>
+    <string name="ns_title">Notifications</string>
+    <string name="ns_immediate">Les interrupteurs s’appliquent immédiatement, même lorsque le nœud fonctionne. Les résultats désactivés ne sont pas rejoués à la réactivation.</string>
+    <string name="ns_upcoming">Slot de production à venir</string>
+    <string name="ns_reminders">Rappels avant le slot</string>
+    <string name="ns_canonical">Bloc canonique</string>
+    <string name="ns_orphaned">Bloc non canonique / orphelin</string>
+    <string name="ns_missed">Slot manqué</string>
+    <string name="ns_discarded">Tentative écartée</string>
+    <string name="ns_lost_tie">Égalité perdue explicitement signalée</string>
+    <string name="ns_no_result">Slot sans résultat confirmé</string>
+    <string name="ns_reminder_dependency">Les rappels nécessitent les alertes avant slot et un préavis supérieur à une seconde. L’intervalle de rappel existant est conservé.</string>
+    <string name="ns_reminder_range">Nombre de secondes positif, strictement inférieur au préavis initial. Enregistrez pour appliquer les horaires.</string>
+    <string name="ns_delay">Délai sans résultat après la fin du slot (minutes)</string>
+    <string name="ns_delay_help">De 0 à 1440 minutes après la fin du slot de trois minutes. Défaut : 5. Un travail en cours reste protégé jusqu’à 15 minutes après son dernier événement. Un nœud synchronisé et une chaîne avancée restent nécessaires.</string>
+    <string name="ns_delay_current">Délai sans résultat appliqué : %1$d min</string>
+    <string name="ns_android_help">L’autorisation Android, les canaux désactivés et le mode Ne pas déranger restent prioritaires. La notification permanente du service est nécessaire lorsque le nœud fonctionne et ne dépend pas de ces interrupteurs.</string>
+    <string name="ns_android_settings">Réglages de notification Android</string>
 </resources>

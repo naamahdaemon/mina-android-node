@@ -84,7 +84,9 @@ object NodeWidgets {
         refresh(context)
     }
 
-    fun refresh(context: Context) {
+    fun refresh(context: Context, languageOverride: String? = null) = refreshLocalized(WidgetLanguage.context(context, languageOverride))
+
+    private fun refreshLocalized(context: Context) {
         val manager = AppWidgetManager.getInstance(context)
         val now = System.currentTimeMillis()
         val data = runCatching { JSONObject(context.getSharedPreferences(STORE, Context.MODE_PRIVATE)
@@ -108,6 +110,7 @@ object NodeWidgets {
                     else -> R.layout.widget_node_compact
                 }
                 val view = RemoteViews(context.packageName, layout)
+                WidgetLanguage.applyStrings(context, view, layout)
                 val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
                 view.setOnClickPendingIntent(R.id.widget_root, open)
@@ -165,19 +168,19 @@ object NodeWidgets {
                 view.setTextViewText(R.id.widget_power, powerText)
                 timer(view, R.id.widget_power_timer, deadline, now)
                 if (detail) {
-                    view.setTextViewText(R.id.widget_slot_time, next?.let { context.getString(R.string.widget_at, clock(it.optLong("time"))) } ?: "—")
+                    view.setTextViewText(R.id.widget_slot_time, next?.let { context.getString(R.string.widget_at, clock(context, it.optLong("time"))) } ?: "—")
                     val height = if (usable && data.has("height")) data.optLong("height").toString() else "—"
                     val peers = if (usable) data.optInt("peers").toString() else "—"
                     if (wide) {
                         view.setTextViewText(R.id.widget_height, height)
                         view.setTextViewText(R.id.widget_peers, peers)
                     } else view.setTextViewText(R.id.widget_metrics, context.getString(R.string.widget_metrics, height, peers))
-                    view.setTextViewText(R.id.widget_power_time, deadline?.let { context.getString(R.string.widget_at, clock(it)) }
+                    view.setTextViewText(R.id.widget_power_time, deadline?.let { context.getString(R.string.widget_at, clock(context, it)) }
                         ?: context.getString(if (usable) R.string.widget_estimate else R.string.widget_open))
                 }
                 view.setTextViewText(R.id.widget_updated, if (active && !fresh) context.getString(R.string.widget_stale_help)
                     else data.optLong("wall").takeIf { it > 0 }?.let {
-                        context.getString(if (wide) R.string.widget_updated_short else R.string.widget_updated, clock(it)) }
+                        context.getString(if (wide) R.string.widget_updated_short else R.string.widget_updated, clock(context, it)) }
                         ?: context.getString(R.string.widget_open))
                 manager.updateAppWidget(id, view)
             }
@@ -189,7 +192,8 @@ object NodeWidgets {
         if (hasWidgets(context) && fresh && active) alarm?.set(AlarmManager.RTC, now + 60_000, pending) else alarm?.cancel(pending)
     }
 
-    private fun clock(time: Long) = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(time))
+    private fun clock(context: Context, time: Long) = DateFormat.getTimeInstance(DateFormat.SHORT,
+        context.resources.configuration.locales[0]).format(Date(time))
     private fun timer(view: RemoteViews, id: Int, deadline: Long?, now: Long) {
         view.setViewVisibility(id, if (deadline != null && deadline > now) View.VISIBLE else View.GONE)
         view.setChronometer(id, SystemClock.elapsedRealtime() + ((deadline ?: now) - now).coerceAtLeast(0), null, deadline != null && deadline > now)
