@@ -10,6 +10,12 @@ Suspension times are conditional forecasts, not commands: synchronization, sched
 
 While the existing node service is alive, it publishes widget snapshots roughly every 15 seconds, only if a widget is installed. Inexact non-wakeup refreshes re-evaluate saved deadlines and heartbeat expiry; they never wake a sleeping device. Android/MIUI can delay updates while asleep. Active snapshots older than 90 seconds, or from a previous boot, are labelled as old data rather than presented as a confirmed running node. Open the app to verify. No new permission or native Rust change is required.
 
+## Additional monitoring widgets
+
+Five additional widgets are available: **Recent blocks**, **Block timings**, **Latest block**, **Node health** and **Production summary**. They share the existing service snapshot and do not add background node/API polling. Recent blocks and timings use the four latest distinct non-scheduled attempts. Missing measurements remain unavailable; a ≥ timing total is partial. Latest block exposes public transaction/zkApp/SNARK counts and measured preparation/proof/delay times. Its main tap opens the local block when available, or resolves the canonical block at the retained height on demand. Canonical resolution requires the currently running, awake node on the same network and verifies the network around the lookup; otherwise the app opens monitoring with an explanation. It never resumes or starts a node. Explorer templates follow the application's configured HTTPS explorer.
+
+Node health displays process RAM, process CPU normalized to total CPU capacity, battery temperature (not CPU temperature), peers, tip age and free storage. Its small plots cover the last five observed minutes and leave gaps for unavailable measurements. Current readings are hidden when the node snapshot/API is unavailable or suspended. Production summary uses at most the last twenty retained **completed** attempts, counts canonical/orphaned/discarded/missed separately, excludes pending/unknown outcomes and does not claim full 24-hour coverage. Historical attempts remain visible with an old-data label when the node stops. These widgets support English and French and open monitoring from their footer.
+
 ## Install and update
 
 Download `mina-android-devnet-apk` from a successful [Actions run](https://github.com/naamahdaemon/mina-android-node/actions). Extract the ZIP before opening `mina-android-release.apk`. The historical names do not restrict the application to devnet: mainnet is also selectable.

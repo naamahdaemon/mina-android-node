@@ -8,6 +8,35 @@ A = '{http://schemas.android.com/apk/res/android}'
 
 
 class WidgetResourcesTest(unittest.TestCase):
+    variants = ('attempts', 'timings', 'last', 'health', 'summary')
+
+    def test_production_widgets_can_inflate_and_resolve_resources(self):
+        strings = {v.attrib['name'] for v in ET.parse(RES / 'values/strings.xml').getroot()}
+        allowed = {'LinearLayout', 'TextView', 'ImageView'}
+        for variant in self.variants:
+            provider = ET.parse(RES / f'xml/widget_production_{variant}.xml').getroot()
+            self.assertEqual('0', provider.attrib[A + 'updatePeriodMillis'])
+            for v in ET.parse(RES / f'layout/widget_production_{variant}.xml').iter():
+                self.assertIn(v.tag, allowed)
+                self.assertIn(A + 'layout_width', v.attrib)
+                self.assertIn(A + 'layout_height', v.attrib)
+                for value in v.attrib.values():
+                    if value.startswith('@string/'):
+                        self.assertIn(value.split('/', 1)[1], strings)
+
+    def test_production_remote_view_targets_have_the_expected_types(self):
+        all_ids = {}
+        for variant in self.variants:
+            views = list(ET.parse(RES / f'layout/widget_production_{variant}.xml').iter())
+            ids = {v.attrib.get(A + 'id'): v.tag for v in views}
+            for name in ('widget_root', 'pw_updated', 'pw_message', 'pw_network', 'pw_action'):
+                self.assertIn('@+id/' + name, ids)
+            all_ids.update(ids)
+        import re
+        source = (RES.parent / 'java/org/minanode/android/ProductionWidgets.kt').read_text(encoding='utf-8')
+        for name in re.findall(r'R\.id\.(pw_\w+)', source):
+            self.assertIn('@+id/' + name, all_ids)
+
     def test_remote_views_are_inflatable_and_both_have_native_timers(self):
         # RemoteViews accepts only framework classes explicitly annotated for it.
         allowed = {'LinearLayout', 'TextView', 'Chronometer'}

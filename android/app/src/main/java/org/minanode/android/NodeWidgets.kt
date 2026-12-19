@@ -39,7 +39,10 @@ open class NodeWidgetProvider : AppWidgetProvider() {
 object NodeWidgets {
     const val TICK = "org.minanode.android.WIDGET_TICK"
     private const val STORE = "node-widget"
-    private val providers = listOf(CompactNodeWidget::class.java, DetailedNodeWidget::class.java, WideNodeWidget::class.java)
+    private val providers = listOf(CompactNodeWidget::class.java, DetailedNodeWidget::class.java, WideNodeWidget::class.java) + ProductionWidgets.providers
+
+    fun snapshot(context: Context): JSONObject = runCatching { JSONObject(context.getSharedPreferences(STORE, Context.MODE_PRIVATE)
+        .getString("snapshot", "{}") ?: "{}") }.getOrElse { JSONObject() }
 
     fun observe(context: Context, scope: CoroutineScope): Job = scope.launch {
         while (true) {
@@ -58,6 +61,7 @@ object NodeWidgets {
                     .put("slots", JSONArray().also { array -> slots.distinct().take(128).forEach {
                         array.put(JSONObject().put("slot", it.slot).put("time", it.timeMs))
                     } })
+                ProductionWidgetSnapshot.enrich(data, state, snapshot(context), System.currentTimeMillis())
                 context.getSharedPreferences(STORE, Context.MODE_PRIVATE).edit().putString("snapshot", data.toString()).apply()
                 refresh(context)
             }
@@ -91,7 +95,11 @@ object NodeWidgets {
             data.optInt("boot", -2) == android.provider.Settings.Global.getInt(context.contentResolver, android.provider.Settings.Global.BOOT_COUNT, -1)
         val usable = fresh && (run == RunPhase.SUSPENDED || (run == RunPhase.RUNNING && data.optBoolean("api")))
         providers.forEach { provider ->
-            manager.getAppWidgetIds(ComponentName(context, provider)).forEach { id ->
+            manager.getAppWidgetIds(ComponentName(context, provider)).forEach widget@ { id ->
+                if (provider in ProductionWidgets.providers) {
+                    manager.updateAppWidget(id, ProductionWidgets.render(context, provider, data, fresh, run, now))
+                    return@widget
+                }
                 val detail = provider != CompactNodeWidget::class.java
                 val wide = provider == WideNodeWidget::class.java
                 val layout = when (provider) {

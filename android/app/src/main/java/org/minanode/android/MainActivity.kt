@@ -55,6 +55,12 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 class MainActivity : ComponentActivity() {
+    private var monitorRequest by mutableIntStateOf(0)
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.action == "org.minanode.android.OPEN_MONITOR") monitorRequest++
+    }
     private var preparingStart by mutableStateOf(false)
     private var pendingStart: NodeProfile? = null
     private var passwordDialog: AlertDialog? = null
@@ -62,6 +68,7 @@ class MainActivity : ComponentActivity() {
         val appearance = AppearancePreferences(this)
         setTheme(appearance.activityTheme())
         super.onCreate(savedInstanceState)
+        if (intent.action == "org.minanode.android.OPEN_MONITOR") monitorRequest++
         // Compose owns the visible-system-bar padding on every supported Android version.
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContent {
@@ -91,6 +98,7 @@ class MainActivity : ComponentActivity() {
                 var profileDirty by rememberSaveable { mutableStateOf(false) }
                 var hasKey by remember { mutableStateOf(vault.exists(profile.network)) }
                 val pager = rememberPagerState { NodePage.entries.size }
+                LaunchedEffect(monitorRequest) { if (monitorRequest > 0) pager.scrollToPage(NodePage.MONITOR.ordinal) }
                 val scope = rememberCoroutineScope()
                 var hamburger by remember { mutableStateOf(appearance.hamburger()) }
                 var menuOpen by remember { mutableStateOf(false) }
