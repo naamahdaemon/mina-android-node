@@ -30,7 +30,12 @@ class MinaApplication : Application() {
 class AppearancePreferences(private val context: Context) {
     private val prefs = context.getSharedPreferences("appearance", Context.MODE_PRIVATE)
     fun dark() = prefs.getBoolean("dark", true)
-    fun setDark(value: Boolean) { prefs.edit().putBoolean("dark", value).apply() }
+    fun setDark(value: Boolean) { prefs.edit().putBoolean("dark", value).apply(); NodeWidgets.refresh(context) }
+    fun widgetTransparent() = prefs.getBoolean("widget-transparent", false)
+    fun setWidgetTransparent(value: Boolean) {
+        prefs.edit().putBoolean("widget-transparent", value).apply()
+        NodeWidgets.refresh(context)
+    }
     fun productionAlertLeadSeconds() = prefs.getInt("production-alert-lead-seconds", 60).coerceIn(1, 3600)
     fun productionAlertReminderSeconds(): Int? = prefs.getInt("production-alert-reminder-seconds", 0)
         .takeIf { it in 1 until productionAlertLeadSeconds() }
@@ -73,6 +78,9 @@ fun MinaTheme(dark: Boolean, fullscreen: Boolean = false, content: @Composable (
 @Composable
 fun AppearanceSettings(language: String, dark: Boolean, enabled: Boolean, fullscreen: Boolean,
     onLanguage: (String) -> Unit, onDark: (Boolean) -> Unit, onFullscreen: (Boolean) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val appearance = remember(context) { AppearancePreferences(context) }
+    var widgetTransparent by remember { mutableStateOf(appearance.widgetTransparent()) }
     val darkLabel = stringResource(R.string.dark_theme)
     val fullscreenLabel = stringResource(R.string.fullscreen)
     Card(Modifier.fillMaxWidth()) {
@@ -101,6 +109,19 @@ fun AppearanceSettings(language: String, dark: Boolean, enabled: Boolean, fullsc
                 Switch(fullscreen, onFullscreen, enabled = enabled,
                     modifier = Modifier.semantics { contentDescription = fullscreenLabel })
             }
+            HorizontalDivider()
+            Text(stringResource(R.string.widget_appearance_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.widget_appearance_help), style = MaterialTheme.typography.bodySmall)
+            val transparentLabel = stringResource(R.string.widget_transparent)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(transparentLabel)
+                    Text(stringResource(R.string.widget_transparent_help), style = MaterialTheme.typography.bodySmall)
+                }
+                Switch(widgetTransparent, { widgetTransparent = it; appearance.setWidgetTransparent(it) }, enabled = enabled,
+                    modifier = Modifier.semantics { contentDescription = transparentLabel })
+            }
+            Text(stringResource(R.string.widget_resume_help), style = MaterialTheme.typography.bodySmall)
             Text(stringResource(R.string.appearance_help), style = MaterialTheme.typography.bodySmall)
         }
     }

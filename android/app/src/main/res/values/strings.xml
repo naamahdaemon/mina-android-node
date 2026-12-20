@@ -470,4 +470,11 @@
     <string name="ns_delay_current">Applied no-result delay: %1$d min</string>
     <string name="ns_android_help">Android permission, channel mute settings and Do Not Disturb still apply. The ongoing node-service notification is required while running and is not controlled by these switches.</string>
     <string name="ns_android_settings">Android notification settings</string>
+    <string name="widget_appearance_title">Home screen widgets</string>
+    <string name="widget_appearance_help">All eight widgets follow the light or dark theme selected above. Changes apply immediately.</string>
+    <string name="widget_transparent">Transparent widget background</string>
+    <string name="widget_transparent_help">Remove widget backgrounds, panels and borders. Text keeps the selected theme colors: choose a theme that contrasts with your wallpaper.</string>
+    <string name="widget_resume">Resume</string>
+    <string name="widget_resume_description">Resume the suspended node and open the application</string>
+    <string name="widget_resume_help">Detailed and wide widgets show Resume while the node is suspended. It opens the app and resumes the same running node, respecting the minimum awake time. A stopped node still requires its usual start and password. Next-slot timers turn orange at 3 minutes and red at 90 seconds; launcher updates can be delayed by Android.</string>
 </resources>

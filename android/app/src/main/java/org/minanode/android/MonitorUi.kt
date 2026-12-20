@@ -59,12 +59,8 @@ fun SlotIndicator(state: MonitorState, enabled: Boolean) {
     val remaining = next?.timeMs?.minus(now)
     val fresh = enabled && next != null
     val seconds = next?.let { DisplayTime.remainingSeconds(it, now) } ?: 0
-    val color = when {
-        !fresh -> MaterialTheme.colorScheme.onSurfaceVariant
-        seconds <= 60 -> MaterialTheme.colorScheme.error
-        seconds <= 300 -> if (LocalDarkTheme.current) Color(0xFFFFC45A) else Color(0xFF805000)
-        else -> if (LocalDarkTheme.current) Color(0xFF53D9BC) else Color(0xFF006A55)
-    }
+    val color = if (!fresh) MaterialTheme.colorScheme.onSurfaceVariant else
+        Color(WidgetPalette(LocalDarkTheme.current).timer(NodeWidgetPolicy.timerUrgency(next?.timeMs, now)))
     Column(Modifier.widthIn(max = 185.dp).padding(start = 8.dp), horizontalAlignment = Alignment.End) {
         Text(if (fresh) stringResource(R.string.header_slot, next?.slot ?: "—") else stringResource(R.string.header_no_slot),
             style = MaterialTheme.typography.labelMedium, color = color, maxLines = 1)

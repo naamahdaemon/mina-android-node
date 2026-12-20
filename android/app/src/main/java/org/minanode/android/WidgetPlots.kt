@@ -9,17 +9,18 @@ import kotlin.math.max
 
 /** Small bounded bitmaps stay below RemoteViews IPC limits even with multiple widgets installed. */
 object WidgetPlots {
-    private val colors = listOf(0xFFFFD75A.toInt(), 0xFF53D9BC.toInt(), 0xFFBBAAFF.toInt())
     private fun paint(color: Int, size: Float = 16f) = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color; textSize = size }
     fun timings(context: Context, blocks: List<ProducedBlock>): Bitmap {
+        val palette = WidgetAppearance.palette(context)
+        val colors = listOf(palette.warning, palette.success, palette.accent)
         val bitmap = Bitmap.createBitmap(640, 230, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val values = blocks.map { ProductionWidgetPolicy.timings(it) }
         val max = max(1.0, values.maxOfOrNull { it.filterNotNull().sum() }?.times(1.15) ?: 1.0)
-        val labels = paint(0xFFC8C1D5.toInt(), 22f)
+        val labels = paint(palette.secondary, 22f)
         for (i in 0..2) {
             val y = 172f - i * 75f
-            canvas.drawLine(48f, y, 635f, y, paint(0xFF393544.toInt()))
+            canvas.drawLine(48f, y, 635f, y, paint(palette.divider))
             canvas.drawText(ProductionWidgets.number(context, max * i / 2, 1), 0f, y + 5, labels)
         }
         blocks.forEachIndexed { index, block ->
@@ -29,10 +30,10 @@ object WidgetPlots {
                 val h = (v / max * 150).toFloat()
                 canvas.drawRect(x - 25, y - h, x + 25, y, paint(colors[j])); y -= h
             } }
-            labels.color = ProductionWidgets.color(block.status)
+            labels.color = palette.status(block.status)
             labels.textAlign = Paint.Align.CENTER
             canvas.drawText(block.height?.toString() ?: "s${block.slot}", x, 197f, labels)
-            labels.color = 0xFFF2EDF8.toInt()
+            labels.color = palette.text
             val total = ProductionWidgetPolicy.total(block)
             canvas.drawText((if (total != null && values[index].any { it == null }) "≥ " else "") + ProductionWidgets.number(context, total), x, 220f, labels)
         }
@@ -64,13 +65,13 @@ object WidgetPlots {
         }
         return bitmap
     }
-    fun summary(summary: WidgetProductionSummary): Bitmap {
+    fun summary(summary: WidgetProductionSummary, palette: WidgetPalette): Bitmap {
         val bitmap = Bitmap.createBitmap(640, 20, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         var x = 0f
-        if (summary.total == 0) canvas.drawColor(0xFF393544.toInt())
-        listOf(summary.canonical to 0xFF53D9BC.toInt(), summary.orphaned to 0xFFBBAAFF.toInt(),
-            summary.discarded to 0xFFFFB4AB.toInt(), summary.missed to 0xFFFFD75A.toInt()).forEach { (n,c) ->
+        if (summary.total == 0) canvas.drawColor(palette.divider)
+        listOf(summary.canonical to palette.success, summary.orphaned to palette.accent,
+            summary.discarded to palette.error, summary.missed to palette.warning).forEach { (n,c) ->
             val width = if (summary.total > 0) 640f * n / summary.total else 0f
             canvas.drawRect(x, 0f, x + width, 20f, paint(c)); x += width
         }

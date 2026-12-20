@@ -96,6 +96,8 @@ object NodeWidgets {
         val fresh = NodeWidgetPolicy.fresh(data.optLong("wall"), data.optLong("elapsed", -1), now, SystemClock.elapsedRealtime()) &&
             data.optInt("boot", -2) == android.provider.Settings.Global.getInt(context.contentResolver, android.provider.Settings.Global.BOOT_COUNT, -1)
         val usable = fresh && (run == RunPhase.SUSPENDED || (run == RunPhase.RUNNING && data.optBoolean("api")))
+        val palette = WidgetAppearance.palette(context)
+        var refreshAt = now + 60_000
         providers.forEach { provider ->
             manager.getAppWidgetIds(ComponentName(context, provider)).forEach widget@ { id ->
                 if (provider in ProductionWidgets.providers) {
@@ -111,6 +113,7 @@ object NodeWidgets {
                 }
                 val view = RemoteViews(context.packageName, layout)
                 WidgetLanguage.applyStrings(context, view, layout)
+                WidgetAppearance.apply(context, view, layout)
                 val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
                 view.setOnClickPendingIntent(R.id.widget_root, open)
@@ -128,16 +131,24 @@ object NodeWidgets {
                     else -> context.getString(R.string.stopped)
                 }
                 view.setTextViewText(R.id.widget_status, "● $status")
-                view.setTextColor(R.id.widget_status, android.graphics.Color.parseColor(when {
-                    active && !fresh -> "#FFD75A"
-                    run == RunPhase.SUSPENDED -> "#BBAAFF"
-                    usable && run == RunPhase.RUNNING && data.optString("phase").startsWith("Synced") -> "#53D9BC"
-                    run == RunPhase.ERROR -> "#FFB4AB"
-                    else -> "#DDD8E7"
-                }))
+                view.setTextColor(R.id.widget_status, when {
+                    active && !fresh -> palette.warning
+                    run == RunPhase.SUSPENDED -> palette.accent
+                    usable && run == RunPhase.RUNNING && data.optString("phase").startsWith("Synced") -> palette.success
+                    run == RunPhase.ERROR -> palette.error
+                    else -> palette.text
+                })
                 if (wide) view.setInt(R.id.widget_status, "setBackgroundResource",
-                    if (usable && run == RunPhase.RUNNING && data.optString("phase").startsWith("Synced"))
-                        R.drawable.widget_badge_synced else R.drawable.widget_badge)
+                    WidgetAppearance.badge(context, usable && run == RunPhase.RUNNING && data.optString("phase").startsWith("Synced")))
+                if (detail) {
+                    view.setViewVisibility(R.id.widget_resume, if (fresh && run == RunPhase.SUSPENDED) View.VISIBLE else View.GONE)
+                    view.setContentDescription(R.id.widget_resume, context.getString(R.string.widget_resume_description))
+                    val resume = Intent(context, WidgetResumeActivity::class.java)
+                        .setData(android.net.Uri.parse("minanode-widget://resume/${data.optString("network")}"))
+                        .putExtra(WidgetResumeActivity.NETWORK, data.optString("network"))
+                    view.setOnClickPendingIntent(R.id.widget_resume, PendingIntent.getActivity(context, 703, resume,
+                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+                }
                 val array = data.optJSONArray("slots") ?: JSONArray()
                 val next = if (usable) (0 until array.length()).mapNotNull { array.optJSONObject(it) }
                     .filter { it.optLong("time") > now && it.optLong("slot", -1) >= 0 }.minByOrNull { it.optLong("time") } else null
@@ -146,6 +157,8 @@ object NodeWidgets {
                 }
                     else context.getString(if (usable) R.string.no_next_slot else R.string.widget_open))
                 timer(view, R.id.widget_slot_timer, next?.optLong("time"), now)
+                view.setTextColor(R.id.widget_slot_timer, palette.timer(NodeWidgetPolicy.timerUrgency(next?.optLong("time"), now)))
+                NodeWidgetPolicy.timerRefreshAt(next?.optLong("time"), now)?.let { refreshAt = minOf(refreshAt, it) }
                 val reason = runCatching { SuspensionReason.valueOf(data.optString("reason")) }.getOrDefault(SuspensionReason.OFF)
                 val deadline = if (usable) NodeWidgetPolicy.deadline(run, data.optLong("wake", -1).takeIf { it > 0 },
                     SuspensionForecast(reason, data.optLong("sleep", -1).takeIf { it > 0 }), now) else null
@@ -189,7 +202,7 @@ object NodeWidgets {
         val pending = PendingIntent.getBroadcast(context, 607, Intent(context, CompactNodeWidget::class.java).setAction(TICK),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         // Inexact, non-wakeup alarm: never wakes a sleeping tablet or starts the node.
-        if (hasWidgets(context) && fresh && active) alarm?.set(AlarmManager.RTC, now + 60_000, pending) else alarm?.cancel(pending)
+        if (hasWidgets(context) && fresh && active) alarm?.set(AlarmManager.RTC, refreshAt, pending) else alarm?.cancel(pending)
     }
 
     private fun clock(context: Context, time: Long) = DateFormat.getTimeInstance(DateFormat.SHORT,

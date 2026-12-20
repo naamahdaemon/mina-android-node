@@ -21,6 +21,7 @@
         <activity android:name=".KeyGenerationActivity" android:exported="false" android:launchMode="singleTop" />
         <activity android:name=".DashboardActivity" android:exported="false" />
         <activity android:name=".WidgetExplorerActivity" android:exported="false" />
+        <activity android:name=".WidgetResumeActivity" android:exported="false" android:excludeFromRecents="true" />
         <receiver android:name=".AttemptsNodeWidget" android:exported="false" android:label="@string/pw_status_name">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_production_attempts" />
