@@ -479,6 +479,10 @@
     <string name="widget_resume_help">Detailed, wide and fully expanded mini widgets show Resume while the node is suspended. It opens the app and resumes the same running node, respecting the minimum awake time. A stopped node still requires its usual start and password. Next-slot timers turn orange at 3 minutes and red at 90 seconds; launcher updates can be delayed by Android.</string>
     <string name="pw_timing_value">%1$s s</string>
     <string name="widget_mini_name">Mina Node · Mini panorama</string>
-    <string name="widget_mini_description">Adaptive overview starting at 2 × 1. Resize for slot details, height, peers and power controls.</string>
-    <string name="widget_mini_metrics">%1$s · %2$s peers</string>
+    <string name="widget_mini_description">Compact status, countdown, slot/time, height, peers and last observed block. Resize for power controls.</string>
+    <string name="widget_mini_metrics">H %1$s · %2$s peers</string>
+    <string name="widget_mini_slot">Slot #%1$d</string>
+    <string name="widget_mini_time">at %1$s</string>
+    <string name="widget_mini_last">%1$s · %2$s</string>
+    <string name="widget_mini_last_description">Last observed block %1$s: %2$s</string>
 </resources>
