@@ -23,6 +23,7 @@ import java.util.Date
 class CompactNodeWidget : NodeWidgetProvider()
 class DetailedNodeWidget : NodeWidgetProvider()
 class WideNodeWidget : NodeWidgetProvider()
+class MiniPanoramaNodeWidget : NodeWidgetProvider()
 
 open class NodeWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = NodeWidgets.refresh(context)
@@ -39,7 +40,8 @@ open class NodeWidgetProvider : AppWidgetProvider() {
 object NodeWidgets {
     const val TICK = "org.minanode.android.WIDGET_TICK"
     private const val STORE = "node-widget"
-    private val providers = listOf(CompactNodeWidget::class.java, DetailedNodeWidget::class.java, WideNodeWidget::class.java) + ProductionWidgets.providers
+    private val providers = listOf(CompactNodeWidget::class.java, DetailedNodeWidget::class.java, WideNodeWidget::class.java,
+        MiniPanoramaNodeWidget::class.java) + ProductionWidgets.providers
 
     fun snapshot(context: Context): JSONObject = runCatching { JSONObject(context.getSharedPreferences(STORE, Context.MODE_PRIVATE)
         .getString("snapshot", "{}") ?: "{}") }.getOrElse { JSONObject() }
@@ -106,7 +108,9 @@ object NodeWidgets {
                 }
                 val detail = provider != CompactNodeWidget::class.java
                 val wide = provider == WideNodeWidget::class.java
+                val mini = provider == MiniPanoramaNodeWidget::class.java
                 val layout = when (provider) {
+                    MiniPanoramaNodeWidget::class.java -> R.layout.widget_node_mini
                     WideNodeWidget::class.java -> R.layout.widget_node_wide
                     DetailedNodeWidget::class.java -> R.layout.widget_node_detailed
                     else -> R.layout.widget_node_compact
@@ -118,7 +122,7 @@ object NodeWidgets {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
                 view.setOnClickPendingIntent(R.id.widget_root, open)
                 val network = data.optString("network", "—").uppercase()
-                view.setTextViewText(R.id.widget_network, if (wide) network else "MINA NODE · $network")
+                view.setTextViewText(R.id.widget_network, if (wide || mini) network else "MINA NODE · $network")
                 val status = when {
                     !data.has("run") -> context.getString(R.string.widget_wait)
                     active && !fresh -> context.getString(R.string.widget_stale)
@@ -193,9 +197,11 @@ object NodeWidgets {
                 }
                 view.setTextViewText(R.id.widget_updated, if (active && !fresh) context.getString(R.string.widget_stale_help)
                     else data.optLong("wall").takeIf { it > 0 }?.let {
-                        context.getString(if (wide) R.string.widget_updated_short else R.string.widget_updated, clock(context, it)) }
+                        context.getString(if (wide || mini) R.string.widget_updated_short else R.string.widget_updated, clock(context, it)) }
                         ?: context.getString(R.string.widget_open))
-                manager.updateAppWidget(id, view)
+                manager.updateAppWidget(id, if (mini) MiniPanoramaWidget.responsive(context, view, usable, fresh, run, next != null,
+                    if (usable && data.has("height")) data.optLong("height").toString() else "—",
+                    if (usable) data.optInt("peers").toString() else "—") else view)
             }
         }
         val alarm = context.getSystemService(AlarmManager::class.java)

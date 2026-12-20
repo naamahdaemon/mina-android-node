@@ -471,11 +471,14 @@
     <string name="ns_android_help">L’autorisation Android, les canaux désactivés et le mode Ne pas déranger restent prioritaires. La notification permanente du service est nécessaire lorsque le nœud fonctionne et ne dépend pas de ces interrupteurs.</string>
     <string name="ns_android_settings">Réglages de notification Android</string>
     <string name="widget_appearance_title">Widgets de l’écran d’accueil</string>
-    <string name="widget_appearance_help">Les huit widgets suivent le thème clair ou sombre sélectionné ci-dessus. Les changements s’appliquent immédiatement.</string>
+    <string name="widget_appearance_help">Tous les widgets suivent le thème clair ou sombre sélectionné ci-dessus. Les changements s’appliquent immédiatement.</string>
     <string name="widget_transparent">Fond transparent des widgets</string>
     <string name="widget_transparent_help">Supprime les fonds, panneaux et bordures des widgets. Les textes gardent les couleurs du thème choisi : adaptez-le au contraste de votre fond d’écran.</string>
     <string name="widget_resume">Reprendre</string>
     <string name="widget_resume_description">Reprendre le nœud suspendu et ouvrir l’application</string>
-    <string name="widget_resume_help">Les widgets détaillé et large affichent Reprendre quand le nœud est suspendu. Le bouton ouvre l’application et reprend le même nœud, en respectant la durée minimale d’éveil. Un nœud arrêté exige toujours son démarrage et son mot de passe habituels. Le prochain slot passe en orange à 3 minutes, puis en rouge à 90 secondes ; Android peut retarder l’actualisation.</string>
+    <string name="widget_resume_help">Les widgets détaillé, large et mini entièrement agrandi affichent Reprendre quand le nœud est suspendu. Le bouton ouvre l’application et reprend le même nœud, en respectant la durée minimale d’éveil. Un nœud arrêté exige toujours son démarrage et son mot de passe habituels. Le prochain slot passe en orange à 3 minutes, puis en rouge à 90 secondes ; Android peut retarder l’actualisation.</string>
     <string name="pw_timing_value">%1$s s</string>
+    <string name="widget_mini_name">Mina Node · Mini panoramique</string>
+    <string name="widget_mini_description">Vue adaptative à partir de 2 × 1. Agrandissez pour les détails du slot, la hauteur, les pairs et les contrôles de veille.</string>
+    <string name="widget_mini_metrics">%1$s · %2$s pairs</string>
 </resources>
