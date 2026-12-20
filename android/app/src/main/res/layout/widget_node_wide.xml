@@ -36,8 +36,8 @@
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="1dp" android:orientation="vertical" android:background="#393544" android:layout_marginTop="10dp" android:id="@+id/style_widget_node_wide_27" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp" android:gravity="center_vertical">
-        <TextView android:id="@+id/widget_resume" android:layout_width="wrap_content" android:layout_height="48dp" android:text="@string/widget_resume" android:textColor="#BBAAFF" android:textSize="12sp" android:textStyle="bold" android:gravity="center" android:paddingHorizontal="16dp" android:background="@drawable/widget_badge" android:visibility="gone" android:contentDescription="@string/widget_resume_description" />
         <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="@string/widget_open" android:textSize="9sp" android:textColor="#A9A1BA" android:layout_weight="1" android:maxLines="2" android:id="@+id/widget_updated" />
+        <TextView android:id="@+id/widget_resume" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_marginStart="12dp" android:minWidth="88dp" android:text="@string/widget_resume" android:textColor="#BBAAFF" android:textSize="12sp" android:textStyle="bold" android:gravity="center" android:paddingHorizontal="16dp" android:background="@drawable/widget_badge" android:visibility="gone" android:contentDescription="@string/widget_resume_description" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_open_short" android:textSize="10sp" android:textColor="#C9BBFF" android:layout_marginStart="8dp" android:id="@+id/widget_label_widget_open_short" />
     </LinearLayout>
 </LinearLayout>
