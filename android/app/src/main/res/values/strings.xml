@@ -406,7 +406,7 @@
     <string name="pw_health_name">Mina Node · Node health</string>
     <string name="pw_summary_name">Mina Node · Production summary</string>
     <string name="pw_description">Public monitoring data. Tap to open monitoring. No node controls.</string>
-    <string name="pw_recent_title">Last four attempts</string>
+    <string name="pw_recent_title">Last five attempts</string>
     <string name="pw_timings_title">Block timings · seconds</string>
     <string name="pw_last_title">Latest attempt</string>
     <string name="pw_health_title">Node health</string>

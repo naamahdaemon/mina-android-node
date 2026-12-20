@@ -7,7 +7,7 @@ data class WidgetTimingColumn(val block: ProducedBlock?, val values: List<Double
 
 /** Fixed column geometry is shared by the bars and native Android axis labels. */
 object WidgetTimingChart {
-    const val COLUMN_COUNT = 5
+    const val COLUMN_COUNT = ProductionWidgetPolicy.RECENT_ATTEMPTS
     fun columns(blocks: List<ProducedBlock>): List<WidgetTimingColumn> {
         val recent = ProductionWidgetPolicy.recent(blocks, COLUMN_COUNT).asReversed()
         return List(COLUMN_COUNT) { index ->
