@@ -22,6 +22,9 @@ object ProductionWidgets {
         HealthNodeWidget::class.java, ProductionSummaryNodeWidget::class.java)
     private val rows = listOf(R.id.pw_block_0, R.id.pw_block_1, R.id.pw_block_2, R.id.pw_block_3)
     private val states = listOf(R.id.pw_state_0, R.id.pw_state_1, R.id.pw_state_2, R.id.pw_state_3)
+    private val timingLabels = listOf(R.id.pw_timing_height_0, R.id.pw_timing_height_1, R.id.pw_timing_height_2, R.id.pw_timing_height_3, R.id.pw_timing_height_4)
+    private val timingTotals = listOf(R.id.pw_timing_total_0, R.id.pw_timing_total_1, R.id.pw_timing_total_2, R.id.pw_timing_total_3, R.id.pw_timing_total_4)
+    private val timingCells = listOf(R.id.pw_timing_cell_0, R.id.pw_timing_cell_1, R.id.pw_timing_cell_2, R.id.pw_timing_cell_3, R.id.pw_timing_cell_4)
     fun monitor(context: Context): Intent = Intent(context, MainActivity::class.java).setAction("org.minanode.android.OPEN_MONITOR")
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     private fun open(context: Context) = PendingIntent.getActivity(context, 701, monitor(context), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -68,10 +71,23 @@ object ProductionWidgets {
                 if (recent.isEmpty()) message = context.getString(R.string.pw_empty)
             }
             TimingsNodeWidget::class.java -> {
-                val recent = ProductionWidgetPolicy.recent(blocks).asReversed()
+                val columns = WidgetTimingChart.columns(blocks)
+                val maximum = WidgetTimingChart.maximum(columns)
+                val recent = columns.mapNotNull { it.block }
                 view.setTextViewText(R.id.pw_legend, listOf(R.string.preparation_seconds, R.string.proof_seconds, R.string.delay_seconds)
                     .joinToString(" · ") { context.getString(it) })
-                view.setImageViewBitmap(R.id.pw_plot, WidgetPlots.timings(context, recent))
+                listOf(R.id.pw_timing_axis_max, R.id.pw_timing_axis_mid, R.id.pw_timing_axis_zero).forEachIndexed { index, id ->
+                    view.setTextViewText(id, if (recent.isEmpty()) "—" else number(context, maximum * (2 - index) / 2, 1))
+                }
+                columns.forEachIndexed { index, column ->
+                    val block = column.block
+                    view.setViewVisibility(timingCells[index], if (block == null) View.INVISIBLE else View.VISIBLE)
+                    view.setTextViewText(timingLabels[index], block?.height?.toString() ?: block?.let { "s${it.slot}" } ?: "")
+                    view.setTextColor(timingLabels[index], block?.let { palette.status(it.status) } ?: palette.secondary)
+                    val value = (if (column.partial) "≥ " else "") + number(context, column.total)
+                    view.setTextViewText(timingTotals[index], if (column.total == null) "—" else context.getString(R.string.pw_timing_value, value))
+                }
+                view.setImageViewBitmap(R.id.pw_plot, WidgetPlots.timings(context, columns))
                 view.setContentDescription(R.id.pw_plot, context.getString(R.string.pw_chart_description,
                     recent.joinToString("; ") { "${it.height ?: "s${it.slot}"}: ${number(context, ProductionWidgetPolicy.total(it))}" }))
                 if (recent.isEmpty()) message = context.getString(R.string.pw_empty)

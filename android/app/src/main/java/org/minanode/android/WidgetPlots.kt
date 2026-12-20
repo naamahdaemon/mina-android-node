@@ -5,37 +5,28 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import org.json.JSONArray
-import kotlin.math.max
 
 /** Small bounded bitmaps stay below RemoteViews IPC limits even with multiple widgets installed. */
 object WidgetPlots {
     private fun paint(color: Int, size: Float = 16f) = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color; textSize = size }
-    fun timings(context: Context, blocks: List<ProducedBlock>): Bitmap {
+    fun timings(context: Context, columns: List<WidgetTimingColumn>): Bitmap {
         val palette = WidgetAppearance.palette(context)
         val colors = listOf(palette.warning, palette.success, palette.accent)
-        val bitmap = Bitmap.createBitmap(640, 230, Bitmap.Config.ARGB_8888)
+        val bitmap = Bitmap.createBitmap(640, 180, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val values = blocks.map { ProductionWidgetPolicy.timings(it) }
-        val max = max(1.0, values.maxOfOrNull { it.filterNotNull().sum() }?.times(1.15) ?: 1.0)
-        val labels = paint(palette.secondary, 22f)
+        val max = WidgetTimingChart.maximum(columns)
+        // Only geometry goes into the stretched bitmap. Axis text is rendered natively.
         for (i in 0..2) {
-            val y = 172f - i * 75f
-            canvas.drawLine(48f, y, 635f, y, paint(palette.divider))
-            canvas.drawText(ProductionWidgets.number(context, max * i / 2, 1), 0f, y + 5, labels)
+            val y = 176f - i * 86f
+            canvas.drawLine(0f, y, 640f, y, paint(palette.divider))
         }
-        blocks.forEachIndexed { index, block ->
-            val x = 56f + (index + 0.5f) * (570f / blocks.size.coerceAtLeast(1))
-            var y = 172f
-            values[index].forEachIndexed { j, v -> if (v != null) {
-                val h = (v / max * 150).toFloat()
+        columns.forEachIndexed { index, column ->
+            val x = (index + 0.5f) * (640f / WidgetTimingChart.COLUMN_COUNT)
+            var y = 176f
+            column.values.forEachIndexed { j, v -> if (v != null) {
+                val h = (v / max * 172).toFloat()
                 canvas.drawRect(x - 25, y - h, x + 25, y, paint(colors[j])); y -= h
             } }
-            labels.color = palette.status(block.status)
-            labels.textAlign = Paint.Align.CENTER
-            canvas.drawText(block.height?.toString() ?: "s${block.slot}", x, 197f, labels)
-            labels.color = palette.text
-            val total = ProductionWidgetPolicy.total(block)
-            canvas.drawText((if (total != null && values[index].any { it == null }) "≥ " else "") + ProductionWidgets.number(context, total), x, 220f, labels)
         }
         return bitmap
     }

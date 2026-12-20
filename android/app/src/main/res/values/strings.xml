@@ -477,4 +477,5 @@
     <string name="widget_resume">Resume</string>
     <string name="widget_resume_description">Resume the suspended node and open the application</string>
     <string name="widget_resume_help">Detailed and wide widgets show Resume while the node is suspended. It opens the app and resumes the same running node, respecting the minimum awake time. A stopped node still requires its usual start and password. Next-slot timers turn orange at 3 minutes and red at 90 seconds; launcher updates can be delayed by Android.</string>
+    <string name="pw_timing_value">%1$s s</string>
 </resources>
