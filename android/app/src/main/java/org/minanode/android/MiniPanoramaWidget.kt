@@ -12,10 +12,14 @@ import java.util.Date
 enum class MiniWidgetMode(val width: Float, val height: Float, val details: Boolean = false,
     val history: Boolean = false, val power: Boolean = false) {
     TINY(110f, 40f), MINI(110f, 64f, details = true), HISTORY(110f, 76f, details = true, history = true),
-    DETAIL(110f, 110f, details = true, history = true), FULL(200f, 220f, details = true, history = true, power = true);
+    DETAIL(110f, 110f, details = true, history = true, power = true), FULL(200f, 220f, details = true, history = true, power = true);
 
-    fun resumeVisible(fresh: Boolean, run: RunPhase) = power && fresh && run == RunPhase.SUSPENDED
+    fun resumeVisible(fresh: Boolean, run: RunPhase) = this == FULL && fresh && run == RunPhase.SUSPENDED
     val updated: Boolean get() = this == DETAIL || this == FULL
+
+    // Spend only spare height on insets, preserving the compact layouts' content budget.
+    fun verticalPadding(availableHeight: Float): Int =
+        (2f + ((availableHeight - height).coerceAtLeast(0f) / 2f)).coerceAtMost(12f).toInt()
 
     companion object {
         fun forSize(width: Int, height: Int): MiniWidgetMode = entries.filter { it.width <= width + 1 && it.height <= height + 1 }
@@ -28,8 +32,12 @@ object MiniPanoramaWidget {
     fun responsive(context: Context, source: RemoteViews, usable: Boolean, fresh: Boolean, run: RunPhase,
         slot: Long?, slotTime: Long?, height: String, peers: String, lastBlock: ProducedBlock?, cachedHistory: Boolean,
         options: Bundle): RemoteViews {
-        fun render(mode: MiniWidgetMode): RemoteViews {
+        fun render(mode: MiniWidgetMode, availableHeight: Float = mode.height): RemoteViews {
         val view = RemoteViews(source)
+        val density = context.resources.displayMetrics.density
+        val horizontalPadding = (12f * density + 0.5f).toInt()
+        val verticalPadding = (mode.verticalPadding(availableHeight) * density + 0.5f).toInt()
+        view.setViewPadding(R.id.widget_root, horizontalPadding, verticalPadding, horizontalPadding, verticalPadding)
         fun visible(id: Int, show: Boolean) = view.setViewVisibility(id, if (show) View.VISIBLE else View.GONE)
         visible(R.id.mini_details, mode.details)
         visible(R.id.mini_power, mode.power)
@@ -59,14 +67,18 @@ object MiniPanoramaWidget {
         return view
         }
         @Suppress("DEPRECATION")
-        val reportedSizes = options.get(AppWidgetManager.OPTION_APPWIDGET_SIZES) as? Collection<*>
+        val reportedSizes = (options.get(AppWidgetManager.OPTION_APPWIDGET_SIZES) as? Collection<*>)
+            ?.filterIsInstance<SizeF>()?.filter { it.width > 0 && it.height > 0 }
         if (!reportedSizes.isNullOrEmpty())
-            return RemoteViews(MiniWidgetMode.entries.associate { SizeF(it.width, it.height) to render(it) })
+            return RemoteViews(reportedSizes.associate { size ->
+                size to render(MiniWidgetMode.forSize(size.width.toInt(), size.height.toInt()), size.height)
+            })
         // Some launchers only report the older portrait/landscape bounds.
         val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 110)
         val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 40)
-        val portrait = MiniWidgetMode.forSize(minWidth, options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, minHeight))
+        val portraitHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, minHeight)
+        val portrait = MiniWidgetMode.forSize(minWidth, portraitHeight)
         val landscape = MiniWidgetMode.forSize(options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, minWidth), minHeight)
-        return if (portrait == landscape) render(portrait) else RemoteViews(render(landscape), render(portrait))
+        return RemoteViews(render(landscape, minHeight.toFloat()), render(portrait, portraitHeight.toFloat()))
     }
 }
