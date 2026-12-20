@@ -10,6 +10,21 @@ A = '{http://schemas.android.com/apk/res/android}'
 class WidgetResourcesTest(unittest.TestCase):
     variants = ('attempts', 'timings', 'last', 'health', 'summary')
 
+    def test_mini_panorama_requests_two_by_one_and_can_resize_in_both_directions(self):
+        provider = ET.parse(RES / 'xml/widget_node_mini.xml').getroot()
+        self.assertEqual('2', provider.attrib[A+'targetCellWidth'])
+        self.assertEqual('1', provider.attrib[A+'targetCellHeight'])
+        self.assertEqual('horizontal|vertical', provider.attrib[A+'resizeMode'])
+        self.assertEqual('0', provider.attrib[A+'updatePeriodMillis'])
+        manifest = ET.parse(RES.parent / 'AndroidManifest.xml')
+        receiver = next(v for v in manifest.iter('receiver') if v.attrib[A+'name'] == '.MiniPanoramaNodeWidget')
+        self.assertEqual('false', receiver.attrib[A+'exported'])
+        self.assertEqual('@xml/widget_node_mini', receiver.find('meta-data').attrib[A+'resource'])
+        ids = {v.attrib.get(A+'id'): v for v in ET.parse(RES / 'layout/widget_node_mini.xml').iter()}
+        for section in ('mini_details', 'mini_power', 'mini_inline_metrics', 'widget_resume'):
+            self.assertEqual('gone', ids['@+id/'+section].attrib[A+'visibility'])
+        self.assertEqual('48dp', ids['@+id/widget_resume'].attrib[A+'layout_height'])
+
     def test_recent_attempts_has_five_complete_rows_and_bilingual_title(self):
         import re
         tree = ET.parse(RES / 'layout/widget_production_attempts.xml')
@@ -81,7 +96,7 @@ class WidgetResourcesTest(unittest.TestCase):
     def test_remote_views_are_inflatable_and_both_have_native_timers(self):
         # RemoteViews accepts only framework classes explicitly annotated for it.
         allowed = {'LinearLayout', 'TextView', 'Chronometer'}
-        for variant in ('compact', 'detailed', 'wide'):
+        for variant in ('compact', 'detailed', 'wide', 'mini'):
             tree = ET.parse(RES / f'layout/widget_node_{variant}.xml')
             views = list(tree.iter())
             self.assertTrue(all(v.tag in allowed for v in views))
@@ -94,7 +109,7 @@ class WidgetResourcesTest(unittest.TestCase):
 
     def test_picker_resources_and_translations_resolve(self):
         strings = {v.attrib['name'] for v in ET.parse(RES / 'values/strings.xml').getroot()}
-        for variant in ('compact', 'detailed', 'wide'):
+        for variant in ('compact', 'detailed', 'wide', 'mini'):
             provider = ET.parse(RES / f'xml/widget_node_{variant}.xml').getroot()
             self.assertEqual('0', provider.attrib[A + 'updatePeriodMillis'])
             for path in (RES / f'xml/widget_node_{variant}.xml', RES / f'layout/widget_node_{variant}.xml'):
