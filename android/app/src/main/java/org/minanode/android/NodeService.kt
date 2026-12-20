@@ -54,7 +54,10 @@ class NodeService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == POWER_RESUME) {
             // A manual resume changes only the current process state, never preferences.
-            powerController?.wake()
+            val widgetNetwork = intent.getStringExtra(WidgetResumeActivity.NETWORK)
+            val live = NodeState.flow.value
+            if (widgetNetwork == null || WidgetResumePolicy.allowed(live.run, live.network, widgetNetwork))
+                powerController?.wake()
             if (child == null) stopSelf()
         } else if (intent?.action == POWER_SUSPEND) {
             // The next normal poll rechecks the current chain/schedule before any SIGSTOP.

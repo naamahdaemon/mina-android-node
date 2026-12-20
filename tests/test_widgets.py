@@ -10,6 +10,27 @@ A = '{http://schemas.android.com/apk/res/android}'
 class WidgetResourcesTest(unittest.TestCase):
     variants = ('attempts', 'timings', 'last', 'health', 'summary')
 
+    def test_widget_colors_and_surfaces_are_all_addressable_for_theme_updates(self):
+        for path in (RES / 'layout').glob('widget*.xml'):
+            for view in ET.parse(path).iter():
+                if A + 'textColor' in view.attrib or A + 'background' in view.attrib:
+                    self.assertIn(A + 'id', view.attrib, path.name)
+                background = view.attrib.get(A + 'background', '')
+                if background.startswith('@drawable/widget_'):
+                    name = background.split('/')[1]
+                    self.assertTrue((RES / 'drawable' / (name + '_light.xml')).exists(), name)
+
+    def test_resume_uses_a_private_activity_and_does_not_replace_the_root_action(self):
+        manifest = ET.parse(RES.parent / 'AndroidManifest.xml')
+        activity = next(v for v in manifest.iter('activity') if v.attrib[A+'name'] == '.WidgetResumeActivity')
+        self.assertEqual('false', activity.attrib[A+'exported'])
+        for variant in ('detailed', 'wide'):
+            views = list(ET.parse(RES / f'layout/widget_node_{variant}.xml').iter())
+            resume = next(v for v in views if v.attrib.get(A+'id') == '@+id/widget_resume')
+            self.assertEqual('gone', resume.attrib[A+'visibility'])
+            self.assertEqual('48dp', resume.attrib[A+'layout_height'])
+            self.assertEqual('@string/widget_resume', resume.attrib[A+'text'])
+
     def test_every_translatable_widget_label_can_be_rebound_in_the_app_language(self):
         for path in (RES / 'layout').glob('widget*.xml'):
             ids = []

@@ -25,11 +25,6 @@ object ProductionWidgets {
     fun monitor(context: Context): Intent = Intent(context, MainActivity::class.java).setAction("org.minanode.android.OPEN_MONITOR")
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     private fun open(context: Context) = PendingIntent.getActivity(context, 701, monitor(context), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-    fun color(status: String) = android.graphics.Color.parseColor(when (status) {
-        "Canonical" -> "#53D9BC"
-        "Orphaned", "Discarded", "Missed" -> "#FFB4AB"
-        else -> "#FFD75A"
-    })
     fun number(context: Context, value: Double?, digits: Int = 2): String = value?.takeIf { it.isFinite() && it >= 0 }
         ?.let { String.format(context.resources.configuration.locales[0] ?: Locale.ENGLISH, "%.${digits}f", it) } ?: "—"
     private fun timestamp(context: Context, time: Long?) = time?.let {
@@ -48,6 +43,8 @@ object ProductionWidgets {
         }
         val view = RemoteViews(context.packageName, layout)
         WidgetLanguage.applyStrings(context, view, layout)
+        WidgetAppearance.apply(context, view, layout)
+        val palette = WidgetAppearance.palette(context)
         view.setOnClickPendingIntent(R.id.widget_root, open(context))
         view.setOnClickPendingIntent(R.id.pw_action, open(context))
         view.setTextViewText(R.id.pw_network, data.optString("network", "—").uppercase())
@@ -66,7 +63,7 @@ object ProductionWidgets {
                     val b = recent.getOrNull(index)
                     view.setTextViewText(rows[index], b?.let { attempt(context, it) } ?: "—")
                     view.setTextViewText(states[index], b?.let { productionStatus(context, it.status) } ?: "—")
-                    view.setTextColor(states[index], b?.let { color(it.status) } ?: android.graphics.Color.GRAY)
+                    view.setTextColor(states[index], b?.let { palette.status(it.status) } ?: palette.secondary)
                 }
                 if (recent.isEmpty()) message = context.getString(R.string.pw_empty)
             }
@@ -83,7 +80,7 @@ object ProductionWidgets {
                 val b = ProductionWidgetPolicy.recent(blocks, 1).firstOrNull()
                 view.setTextViewText(R.id.pw_block, b?.let { attempt(context, it) } ?: context.getString(R.string.pw_empty))
                 view.setTextViewText(R.id.pw_state, b?.let { productionStatus(context, it.status) } ?: "—")
-                view.setTextColor(R.id.pw_state, b?.let { color(it.status) } ?: android.graphics.Color.GRAY)
+                view.setTextColor(R.id.pw_state, b?.let { palette.status(it.status) } ?: palette.secondary)
                 view.setTextViewText(R.id.pw_transactions, context.getString(R.string.pw_metrics, b?.tx?.toString() ?: "—",
                     b?.zkapps?.toString() ?: "—", b?.snarks?.toString() ?: "—"))
                 val timings = b?.let { ProductionWidgetPolicy.timings(it) } ?: listOf(null, null, null)
@@ -119,7 +116,7 @@ object ProductionWidgets {
                     Triple("value", R.id.pw_temperature_plot, R.string.pw_temperature))) {
                     val array = if (key == "value") data.optJSONArray("temperatures") else samples
                     view.setImageViewBitmap(id, WidgetPlots.spark(array, key, now,
-                        if (key == "ram") 0xFFBBAAFF.toInt() else if (key == "cpu") 0xFF53D9BC.toInt() else 0xFFFFD75A.toInt()))
+                        if (key == "ram") palette.accent else if (key == "cpu") palette.success else palette.warning))
                     view.setContentDescription(id, context.getString(R.string.pw_trend_description, context.getString(label)))
                 }
                 val age = if (live) data.optLong("tipTime", -1).takeIf { it > 0 }?.let { ((now - it) / 1000).coerceAtLeast(0) }
@@ -135,7 +132,7 @@ object ProductionWidgets {
                 view.setTextViewText(R.id.pw_percentage, summary.canonicalPercent?.let { "$it %" } ?: "—")
                 listOf(R.id.pw_count_canonical to summary.canonical, R.id.pw_count_orphaned to summary.orphaned,
                     R.id.pw_count_discarded to summary.discarded, R.id.pw_count_missed to summary.missed).forEach { (id,n) -> view.setTextViewText(id, n.toString()) }
-                view.setImageViewBitmap(R.id.pw_plot, WidgetPlots.summary(summary))
+                view.setImageViewBitmap(R.id.pw_plot, WidgetPlots.summary(summary, palette))
                 view.setContentDescription(R.id.pw_plot, "${summary.canonical}/${summary.total}")
                 val canonical = ProductionWidgetPolicy.recent(blocks, 500).firstOrNull { it.status == "Canonical" }
                 val time = canonical?.slotTimeMs ?: canonical?.producedMs
