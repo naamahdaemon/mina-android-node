@@ -406,7 +406,7 @@
     <string name="pw_health_name">Mina Node · Santé du nœud</string>
     <string name="pw_summary_name">Mina Node · Bilan de production</string>
     <string name="pw_description">Données publiques du monitoring. Touchez pour ouvrir le monitoring. Aucun contrôle du nœud.</string>
-    <string name="pw_recent_title">Quatre dernières tentatives</string>
+    <string name="pw_recent_title">Cinq dernières tentatives</string>
     <string name="pw_timings_title">Timings des blocs · secondes</string>
     <string name="pw_last_title">Dernière tentative</string>
     <string name="pw_health_title">Santé du nœud</string>

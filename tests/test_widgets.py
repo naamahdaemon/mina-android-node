@@ -10,6 +10,16 @@ A = '{http://schemas.android.com/apk/res/android}'
 class WidgetResourcesTest(unittest.TestCase):
     variants = ('attempts', 'timings', 'last', 'health', 'summary')
 
+    def test_recent_attempts_has_five_complete_rows_and_bilingual_title(self):
+        import re
+        tree = ET.parse(RES / 'layout/widget_production_attempts.xml')
+        ids = {v.attrib.get(A+'id'): v.tag for v in tree.iter()}
+        for prefix in ('pw_block_', 'pw_state_'):
+            self.assertEqual({f'@+id/{prefix}{i}' for i in range(5)}, {name for name in ids if name and re.fullmatch('@\\+id/' + prefix + r'\d+', name)})
+        for folder, title in [('values', 'Last five attempts'), ('values-fr', 'Cinq dernières tentatives')]:
+            value = next(v for v in ET.parse(RES / folder / 'strings.xml').getroot() if v.attrib.get('name') == 'pw_recent_title')
+            self.assertEqual(title, value.text)
+
     def test_widget_colors_and_surfaces_are_all_addressable_for_theme_updates(self):
         for path in (RES / 'layout').glob('widget*.xml'):
             for view in ET.parse(path).iter():

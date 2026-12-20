@@ -12,6 +12,13 @@ class ProductionWidgetPolicyTest {
         val blocks = listOf(block(2), block(4, "Scheduled"), block(3), block(2), block(1), block(0))
         assertEquals(listOf(3L, 2L, 1L, 0L), ProductionWidgetPolicy.recent(blocks).map { it.slot })
     }
+    @Test fun recentWidgetAndChartShowTheSameFiveAttemptsInOppositeDisplayOrder() {
+        val blocks = listOf(block(7, "Scheduled"), block(4), block(6), block(2), block(5), block(1), block(3), block(6))
+        val recent = ProductionWidgetPolicy.recent(blocks)
+        assertEquals(listOf(6L, 5L, 4L, 3L, 2L), recent.map { it.slot })
+        assertEquals(recent.map { it.slot }.asReversed(), WidgetTimingChart.columns(blocks).map { it.block?.slot })
+        assertEquals(5, ProductionWidgetPolicy.RECENT_ATTEMPTS)
+    }
     @Test fun summaryUsesTwentyCompletedAttemptsAndKeepsOrphansSeparate() {
         val blocks = (1L..25L).map { block(it, if (it > 20) "Produced" else when (it % 4) {
             0L -> "Canonical"; 1L -> "Orphaned"; 2L -> "Discarded"; else -> "Missed"

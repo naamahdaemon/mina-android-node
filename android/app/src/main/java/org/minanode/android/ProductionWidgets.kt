@@ -20,8 +20,8 @@ class ProductionSummaryNodeWidget : NodeWidgetProvider()
 object ProductionWidgets {
     val providers = listOf(AttemptsNodeWidget::class.java, TimingsNodeWidget::class.java, LatestBlockNodeWidget::class.java,
         HealthNodeWidget::class.java, ProductionSummaryNodeWidget::class.java)
-    private val rows = listOf(R.id.pw_block_0, R.id.pw_block_1, R.id.pw_block_2, R.id.pw_block_3)
-    private val states = listOf(R.id.pw_state_0, R.id.pw_state_1, R.id.pw_state_2, R.id.pw_state_3)
+    private val rows = listOf(R.id.pw_block_0, R.id.pw_block_1, R.id.pw_block_2, R.id.pw_block_3, R.id.pw_block_4)
+    private val states = listOf(R.id.pw_state_0, R.id.pw_state_1, R.id.pw_state_2, R.id.pw_state_3, R.id.pw_state_4)
     private val timingLabels = listOf(R.id.pw_timing_height_0, R.id.pw_timing_height_1, R.id.pw_timing_height_2, R.id.pw_timing_height_3, R.id.pw_timing_height_4)
     private val timingTotals = listOf(R.id.pw_timing_total_0, R.id.pw_timing_total_1, R.id.pw_timing_total_2, R.id.pw_timing_total_3, R.id.pw_timing_total_4)
     private val timingCells = listOf(R.id.pw_timing_cell_0, R.id.pw_timing_cell_1, R.id.pw_timing_cell_2, R.id.pw_timing_cell_3, R.id.pw_timing_cell_4)

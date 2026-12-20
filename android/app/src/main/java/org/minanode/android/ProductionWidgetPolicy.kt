@@ -7,7 +7,8 @@ data class WidgetProductionSummary(val canonical: Int, val orphaned: Int, val di
 enum class WidgetExplorerTarget { LOCAL, CANONICAL, MONITOR }
 
 object ProductionWidgetPolicy {
-    fun recent(blocks: List<ProducedBlock>, limit: Int = 4) = blocks.filter { it.status != "Scheduled" }
+    const val RECENT_ATTEMPTS = 5
+    fun recent(blocks: List<ProducedBlock>, limit: Int = RECENT_ATTEMPTS) = blocks.filter { it.status != "Scheduled" }
         .sortedByDescending { it.slot }.distinctBy { it.slot }.take(limit)
     fun summary(blocks: List<ProducedBlock>): WidgetProductionSummary {
         val completed = recent(blocks, 500).filter { it.status in setOf("Canonical", "Orphaned", "Discarded", "Missed") }.take(20)
