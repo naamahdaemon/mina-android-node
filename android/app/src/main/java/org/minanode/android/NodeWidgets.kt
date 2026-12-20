@@ -199,9 +199,11 @@ object NodeWidgets {
                     else data.optLong("wall").takeIf { it > 0 }?.let {
                         context.getString(if (wide || mini) R.string.widget_updated_short else R.string.widget_updated, clock(context, it)) }
                         ?: context.getString(R.string.widget_open))
-                manager.updateAppWidget(id, if (mini) MiniPanoramaWidget.responsive(context, view, usable, fresh, run, next != null,
+                manager.updateAppWidget(id, if (mini) MiniPanoramaWidget.responsive(context, view, usable, fresh, run, next?.optLong("slot"), next?.optLong("time"),
                     if (usable && data.has("height")) data.optLong("height").toString() else "—",
-                    if (usable) data.optInt("peers").toString() else "—") else view)
+                    if (usable) data.optInt("peers").toString() else "—",
+                    ProductionWidgetPolicy.recent(ProductionWidgetSnapshot.blocks(data), 1).firstOrNull(),
+                    !fresh || data.optBoolean("producerError"), manager.getAppWidgetOptions(id)) else view)
             }
         }
         val alarm = context.getSystemService(AlarmManager::class.java)

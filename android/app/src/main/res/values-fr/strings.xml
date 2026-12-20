@@ -479,6 +479,10 @@
     <string name="widget_resume_help">Les widgets détaillé, large et mini entièrement agrandi affichent Reprendre quand le nœud est suspendu. Le bouton ouvre l’application et reprend le même nœud, en respectant la durée minimale d’éveil. Un nœud arrêté exige toujours son démarrage et son mot de passe habituels. Le prochain slot passe en orange à 3 minutes, puis en rouge à 90 secondes ; Android peut retarder l’actualisation.</string>
     <string name="pw_timing_value">%1$s s</string>
     <string name="widget_mini_name">Mina Node · Mini panoramique</string>
-    <string name="widget_mini_description">Vue adaptative à partir de 2 × 1. Agrandissez pour les détails du slot, la hauteur, les pairs et les contrôles de veille.</string>
-    <string name="widget_mini_metrics">%1$s · %2$s pairs</string>
+    <string name="widget_mini_description">Statut, compteur, slot/heure, hauteur, pairs et dernier bloc observé en vue compacte. Agrandissez pour les contrôles de veille.</string>
+    <string name="widget_mini_metrics">H %1$s · %2$s pairs</string>
+    <string name="widget_mini_slot">Slot nº %1$d</string>
+    <string name="widget_mini_time">à %1$s</string>
+    <string name="widget_mini_last">%1$s · %2$s</string>
+    <string name="widget_mini_last_description">Dernier bloc observé %1$s : %2$s</string>
 </resources>

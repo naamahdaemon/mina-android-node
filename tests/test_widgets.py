@@ -21,7 +21,7 @@ class WidgetResourcesTest(unittest.TestCase):
         self.assertEqual('false', receiver.attrib[A+'exported'])
         self.assertEqual('@xml/widget_node_mini', receiver.find('meta-data').attrib[A+'resource'])
         ids = {v.attrib.get(A+'id'): v for v in ET.parse(RES / 'layout/widget_node_mini.xml').iter()}
-        for section in ('mini_details', 'mini_power', 'mini_inline_metrics', 'widget_resume'):
+        for section in ('mini_details', 'mini_power', 'mini_next_time', 'mini_last_block', 'widget_resume'):
             self.assertEqual('gone', ids['@+id/'+section].attrib[A+'visibility'])
         self.assertEqual('48dp', ids['@+id/widget_resume'].attrib[A+'layout_height'])
 
