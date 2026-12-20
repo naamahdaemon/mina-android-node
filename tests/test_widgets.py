@@ -43,7 +43,7 @@ class WidgetResourcesTest(unittest.TestCase):
 
     def test_production_widgets_can_inflate_and_resolve_resources(self):
         strings = {v.attrib['name'] for v in ET.parse(RES / 'values/strings.xml').getroot()}
-        allowed = {'LinearLayout', 'TextView', 'ImageView'}
+        allowed = {'LinearLayout', 'FrameLayout', 'TextView', 'ImageView'}
         for variant in self.variants:
             provider = ET.parse(RES / f'xml/widget_production_{variant}.xml').getroot()
             self.assertEqual('0', provider.attrib[A + 'updatePeriodMillis'])
@@ -103,6 +103,26 @@ class WidgetResourcesTest(unittest.TestCase):
         required.update(('@+id/widget_height', '@+id/widget_peers'))
         available = {v.attrib[A + 'id'] for v in wide.iter() if A + 'id' in v.attrib}
         self.assertTrue(required.issubset(available), required - available)
+
+    def test_timing_axes_use_native_text_outside_the_scaled_plot(self):
+        tree = ET.parse(RES / 'layout/widget_production_timings.xml')
+        views = {v.attrib.get(A+'id'): v for v in tree.iter() if A+'id' in v.attrib}
+        plot = views['@+id/pw_plot']
+        self.assertEqual('ImageView', plot.tag)
+        self.assertEqual('0dp', plot.attrib[A+'layout_width'])
+        self.assertEqual('1', plot.attrib[A+'layout_weight'])
+        columns = views['@+id/pw_timing_labels']
+        self.assertEqual(5, len(columns))
+        for i, cell in enumerate(columns):
+            self.assertEqual('1', cell.attrib[A+'layout_weight'])
+            self.assertEqual('0dp', cell.attrib[A+'layout_width'])
+            for kind in ('height', 'total'):
+                label = views[f'@+id/pw_timing_{kind}_{i}']
+                self.assertEqual('TextView', label.tag)
+                self.assertNotIn(A+'textScaleX', label.attrib)
+                self.assertIn(label.attrib[A+'fontFamily'], ('sans-serif', 'sans-serif-medium'))
+        for kind in ('max', 'mid', 'zero'):
+            self.assertEqual('TextView', views[f'@+id/pw_timing_axis_{kind}'].tag)
 
 
 if __name__ == '__main__':

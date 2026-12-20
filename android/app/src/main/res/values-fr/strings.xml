@@ -477,4 +477,5 @@
     <string name="widget_resume">Reprendre</string>
     <string name="widget_resume_description">Reprendre le nœud suspendu et ouvrir l’application</string>
     <string name="widget_resume_help">Les widgets détaillé et large affichent Reprendre quand le nœud est suspendu. Le bouton ouvre l’application et reprend le même nœud, en respectant la durée minimale d’éveil. Un nœud arrêté exige toujours son démarrage et son mot de passe habituels. Le prochain slot passe en orange à 3 minutes, puis en rouge à 90 secondes ; Android peut retarder l’actualisation.</string>
+    <string name="pw_timing_value">%1$s s</string>
 </resources>
