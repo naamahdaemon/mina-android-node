@@ -60,7 +60,7 @@ class MiniWidgetRemoteViewsTest {
     }
 
     @Test fun legacyOrientationBoundsAlsoApplyInTheHost() {
-        val context = RuntimeEnvironment.getApplication<Application>()
+        val context = RuntimeEnvironment.getApplication()
         val options = Bundle().apply {
             putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 110)
             putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 76)

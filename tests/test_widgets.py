@@ -95,7 +95,7 @@ class WidgetResourcesTest(unittest.TestCase):
 
     def test_remote_views_are_inflatable_and_both_have_native_timers(self):
         # RemoteViews accepts only framework classes explicitly annotated for it.
-        allowed = {'LinearLayout', 'TextView', 'Chronometer'}
+        allowed = {'LinearLayout', 'FrameLayout', 'TextView', 'Chronometer'}
         for variant in ('compact', 'detailed', 'wide', 'mini'):
             tree = ET.parse(RES / f'layout/widget_node_{variant}.xml')
             views = list(tree.iter())
