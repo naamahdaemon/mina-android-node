@@ -7,7 +7,6 @@ import android.util.SizeF
 import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
-import android.widget.LinearLayout
 import android.widget.RemoteViews
 import java.text.DateFormat
 import java.util.Date
@@ -49,17 +48,16 @@ object MiniPanoramaWidget {
         fun width(id: Int, value: Float, units: Int = TypedValue.COMPLEX_UNIT_DIP) = view.setViewLayoutWidth(id, value, units)
         val matchParent = ViewGroup.LayoutParams.MATCH_PARENT.toFloat()
         val wrapContent = ViewGroup.LayoutParams.WRAP_CONTENT.toFloat()
-        view.setInt(R.id.mini_body, "setOrientation", if (sideBySide) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL)
         val rightWidth = ((availableWidth - 32f) * 0.42f).coerceIn(64f, 112f)
         width(R.id.mini_info_column, if (sideBySide) availableWidth - 24f - rightWidth else matchParent,
             if (sideBySide) TypedValue.COMPLEX_UNIT_DIP else TypedValue.COMPLEX_UNIT_PX)
         width(R.id.mini_energy_column, if (sideBySide) rightWidth else matchParent,
             if (sideBySide) TypedValue.COMPLEX_UNIT_DIP else TypedValue.COMPLEX_UNIT_PX)
         view.setViewPadding(R.id.mini_info_column, 0, 0, if (sideBySide) (8f * density + 0.5f).toInt() else 0, 0)
-        view.setInt(R.id.mini_power_row, "setOrientation", if (sideBySide) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL)
-        view.setViewLayoutHeight(R.id.mini_power_row, if (sideBySide) wrapContent else 16f,
-            if (sideBySide) TypedValue.COMPLEX_UNIT_PX else TypedValue.COMPLEX_UNIT_DIP)
-        width(R.id.widget_power, if (sideBySide) matchParent else 0f, TypedValue.COMPLEX_UNIT_PX)
+        view.setViewLayoutMargin(R.id.mini_energy_column, RemoteViews.MARGIN_TOP, if (sideBySide) 0f else 58f, TypedValue.COMPLEX_UNIT_DIP)
+        view.setViewLayoutHeight(R.id.mini_power_row, if (sideBySide) (if (powerCountdown) 32f else 28f) else 16f, TypedValue.COMPLEX_UNIT_DIP)
+        width(R.id.widget_power, matchParent, TypedValue.COMPLEX_UNIT_PX)
+        view.setViewPadding(R.id.widget_power, 0, 0, if (!sideBySide && powerCountdown) (64f * density + 0.5f).toInt() else 0, 0)
         view.setInt(R.id.widget_power, "setMaxLines", if (sideBySide && !powerCountdown) 2 else 1)
         view.setViewLayoutHeight(R.id.widget_power, if (sideBySide) (if (powerCountdown) 14f else 28f) else matchParent,
             if (sideBySide) TypedValue.COMPLEX_UNIT_DIP else TypedValue.COMPLEX_UNIT_PX)
@@ -67,6 +65,7 @@ object MiniPanoramaWidget {
         view.setViewLayoutHeight(R.id.widget_power_timer, if (sideBySide) 18f else matchParent,
             if (sideBySide) TypedValue.COMPLEX_UNIT_DIP else TypedValue.COMPLEX_UNIT_PX)
         view.setViewLayoutMargin(R.id.widget_power_timer, RemoteViews.MARGIN_START, if (sideBySide) 0f else 6f, TypedValue.COMPLEX_UNIT_DIP)
+        view.setViewLayoutMargin(R.id.widget_power_timer, RemoteViews.MARGIN_TOP, if (sideBySide && powerCountdown) 14f else 0f, TypedValue.COMPLEX_UNIT_DIP)
         visible(R.id.mini_details, mode.details)
         visible(R.id.mini_energy_column, mode.power || sideBySide)
         visible(R.id.mini_power, mode.power || sideBySide)
