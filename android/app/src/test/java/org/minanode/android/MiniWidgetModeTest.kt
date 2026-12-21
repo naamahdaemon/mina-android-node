@@ -4,6 +4,12 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MiniWidgetModeTest {
+    @Test fun wideSingleRowTilesUseTheRightColumnForEnergy() {
+        assertTrue(MiniWidgetMode.forSize(180, 76).sideBySide(180f))
+        assertTrue(MiniWidgetMode.forSize(240, 90).sideBySide(240f))
+        assertFalse(MiniWidgetMode.forSize(179, 76).sideBySide(179f))
+        assertFalse(MiniWidgetMode.forSize(240, 64).sideBySide(240f))
+    }
     @Test fun insetsUseOnlySpareHeightWithoutClippingMinimumSizeTiles() {
         for (mode in MiniWidgetMode.entries) {
             assertEquals(2, mode.verticalPadding(mode.height))

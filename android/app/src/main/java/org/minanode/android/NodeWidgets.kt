@@ -203,7 +203,7 @@ object NodeWidgets {
                     if (usable && data.has("height")) data.optLong("height").toString() else "—",
                     if (usable) data.optInt("peers").toString() else "—",
                     ProductionWidgetPolicy.recent(ProductionWidgetSnapshot.blocks(data), 1).firstOrNull(),
-                    !fresh || data.optBoolean("producerError"), manager.getAppWidgetOptions(id)) else view)
+                    !fresh || data.optBoolean("producerError"), deadline != null && deadline > now, manager.getAppWidgetOptions(id)) else view)
             }
         }
         val alarm = context.getSystemService(AlarmManager::class.java)
