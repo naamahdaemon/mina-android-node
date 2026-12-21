@@ -4,6 +4,17 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MiniWidgetModeTest {
+    @Test fun insetsUseOnlySpareHeightWithoutClippingMinimumSizeTiles() {
+        for (mode in MiniWidgetMode.entries) {
+            assertEquals(2, mode.verticalPadding(mode.height))
+            assertEquals(2, mode.verticalPadding(mode.height - 10))
+            assertEquals(8, mode.verticalPadding(mode.height + 12))
+            assertEquals(12, mode.verticalPadding(mode.height + 100))
+            for (extra in 0..40) {
+                assertTrue((mode.verticalPadding(mode.height + extra) - 2) * 2 <= extra)
+            }
+        }
+    }
     @Test fun ordinaryTwoByOneTilesExposeDetailsAndLastBlockWithoutNeedingTwoRows() {
         assertEquals(MiniWidgetMode.MINI, MiniWidgetMode.forSize(180, 64))
         assertEquals(MiniWidgetMode.HISTORY, MiniWidgetMode.forSize(180, 90))
@@ -12,6 +23,13 @@ class MiniWidgetModeTest {
         assertEquals(MiniWidgetMode.TINY, MiniWidgetMode.forSize(110, 40))
         assertEquals(MiniWidgetMode.DETAIL, MiniWidgetMode.forSize(180, 120))
         assertEquals(MiniWidgetMode.FULL, MiniWidgetMode.forSize(240, 240))
+    }
+    @Test fun compactDetailTilesShowEnergyWithoutRequiringTheFullResumeLayout() {
+        val compact = MiniWidgetMode.forSize(180, 110)
+        assertTrue(compact.power)
+        assertTrue(compact.history)
+        assertFalse(compact.resumeVisible(true, RunPhase.SUSPENDED))
+        assertFalse(MiniWidgetMode.HISTORY.power)
     }
     @Test fun resumeIsNeverShownInCompactModesOrForOldOrStoppedSnapshots() {
         for (mode in MiniWidgetMode.entries) {
