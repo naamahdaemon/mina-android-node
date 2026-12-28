@@ -432,9 +432,9 @@
     <string name="pw_since">Since last retained block in chain: %1$s · #%2$s</string>
     <string name="pw_chart_description">Measured timings: %1$s</string>
     <string name="pw_trend_description">%1$s trend over observed samples</string>
-    <string name="outcome_channel_canonical">Canonical blocks produced</string>
+    <string name="outcome_channel_canonical">Blocks observed in chain</string>
     <string name="outcome_channel_other">Production issues and unconfirmed results</string>
-    <string name="outcome_help">Production results use two separate Android notification channels: canonical blocks, and other outcomes. You can mute either channel in Android notification settings. Alerts are deduplicated across restarts. An unresolved slot is checked after the delay configured in the app, with extra time for ongoing work; results are observed only while the node is running and its API is available.</string>
+    <string name="outcome_help">Two Android result channels: blocks in chain (local canonical or matching), and issues / unconfirmed results. Each type can be switched in the app. Matching means the same validator and block hash, without attributing publication to this device. Alerts are deduplicated across restarts. Results are observed while the node runs and its API is available.</string>
     <string name="outcome_title_canonical">Mina · Canonical block observed</string>
     <string name="outcome_title_other">Mina · Production outcome</string>
     <string name="outcome_title_unknown">Mina · Result not confirmed</string>
@@ -489,4 +489,7 @@
     <string name="pw_local_canonical">Local canonical</string>
     <string name="pw_matching">Matching</string>
     <string name="pw_chain_accessibility">%1$d of %2$d attempts in chain: %3$d local canonical, %4$d matching</string>
+    <string name="ns_matching">Matching block in chain</string>
+    <string name="outcome_title_matching">Mina · Matching block in chain</string>
+    <string name="outcome_matching">An identical block is in the chain. Publication by this device is not established.</string>
 </resources>

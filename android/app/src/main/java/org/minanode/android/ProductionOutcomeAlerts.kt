@@ -57,23 +57,25 @@ class ProductionOutcomeAlerts(private val context: Context) {
         }
         reduced.events.forEach { event -> runCatching { notify(network, event) } }
     }
-    private fun notify(network: String, event: OutcomeEvent) {
-        val canonical = event.outcome == ProductionOutcome.CANONICAL
-        val channel = if (canonical) CANONICAL else OTHER
+    internal fun notify(network: String, event: OutcomeEvent) {
+        val inChain = event.outcome.inChain
+        val channel = if (inChain) CANONICAL else OTHER
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED ||
             !manager.areNotificationsEnabled()) return
         val tag = "mina-outcome:$network:${event.slot.slot}:${event.slot.timeMs}"
-        // A late canonical result replaces the unresolved warning; a reorg replaces the earlier canonical banner.
+        // A canonical or matching chain observation replaces an earlier warning for the same slot.
         manager.cancel(tag, ID)
         if (!NotificationPreferences(context).load().allows(event.outcome)) return
         if (manager.getNotificationChannel(channel)?.importance == NotificationManager.IMPORTANCE_NONE) return
         val title = context.getString(when (event.outcome) {
             ProductionOutcome.CANONICAL -> R.string.outcome_title_canonical
+            ProductionOutcome.MATCHING_IN_CHAIN -> R.string.outcome_title_matching
             ProductionOutcome.NO_RESULT -> R.string.outcome_title_unknown
             else -> R.string.outcome_title_other
         })
         val label = context.getString(when (event.outcome) {
             ProductionOutcome.CANONICAL -> R.string.outcome_canonical
+            ProductionOutcome.MATCHING_IN_CHAIN -> R.string.outcome_matching
             ProductionOutcome.ORPHANED -> R.string.outcome_orphaned
             ProductionOutcome.MISSED -> R.string.block_missed
             ProductionOutcome.DISCARDED -> R.string.block_discarded
@@ -91,7 +93,11 @@ class ProductionOutcomeAlerts(private val context: Context) {
             .addExtras(android.os.Bundle().apply { putString(NotificationOptions.TYPE_EXTRA, event.outcome.name) })
             .setContentTitle(title).setContentText(body).setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setContentIntent(open).setAutoCancel(true).setOnlyAlertOnce(false)
-            .setColor(if (canonical) 0xFF53D9BC.toInt() else 0xFFFFB4AB.toInt())
+            .setColor(when (event.outcome) {
+                ProductionOutcome.CANONICAL -> 0xFF53D9BC.toInt()
+                ProductionOutcome.MATCHING_IN_CHAIN -> 0xFF66CFCB.toInt()
+                else -> 0xFFFFB4AB.toInt()
+            })
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(public).setTimeoutAfter(86_400_000).build()
         manager.notify(tag, ID, notification)
     }

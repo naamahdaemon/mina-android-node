@@ -3,7 +3,7 @@ package org.minanode.android
 import android.app.NotificationManager
 import android.content.Context
 
-enum class NodeNotification { UPCOMING, REMINDERS, CANONICAL, ORPHANED, MISSED, DISCARDED, LOST_TIE, NO_RESULT }
+enum class NodeNotification { UPCOMING, REMINDERS, CANONICAL, MATCHING_IN_CHAIN, ORPHANED, MISSED, DISCARDED, LOST_TIE, NO_RESULT }
 
 data class NotificationOptions(
     val enabled: Set<NodeNotification> = NodeNotification.entries.filter { it != NodeNotification.REMINDERS }.toSet(),
@@ -36,7 +36,7 @@ class NotificationPreferences(private val context: Context) {
             val blocked = (type != null && !options.allows(type)) ||
                 (active.notification.channelId == ProductionAlerts.CHANNEL && !options.allows(NodeNotification.UPCOMING)) ||
                 (type == null && active.notification.channelId == ProductionOutcomeAlerts.OTHER &&
-                    ProductionOutcome.entries.filter { it != ProductionOutcome.CANONICAL }.any { !options.allows(it) }) ||
+                    ProductionOutcome.entries.filter { !it.inChain }.any { !options.allows(it) }) ||
                 (type == null && active.notification.channelId == ProductionAlerts.CHANNEL && !options.allows(NodeNotification.REMINDERS))
             if (blocked) manager.cancel(active.tag, active.id)
         }
