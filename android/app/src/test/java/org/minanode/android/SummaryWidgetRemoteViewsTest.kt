@@ -13,8 +13,10 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [33, 36], application = Application::class)
 class SummaryWidgetRemoteViewsTest {
     @Test fun matchingSummaryFitsBothLanguagesAndUsesDistinctPositiveColors() {
