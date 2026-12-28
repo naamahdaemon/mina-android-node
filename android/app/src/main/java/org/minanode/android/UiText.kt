@@ -37,6 +37,7 @@ fun phaseText(context: Context, value: String): String {
 fun productionStatus(context: Context, value: String): String {
     val id = when (value) {
         "Canonical" -> R.string.block_canonical
+        "MatchingInChain" -> R.string.block_matching_in_chain
         "Orphaned" -> R.string.block_orphaned
         "Scheduled" -> R.string.block_scheduled
         "Missed" -> R.string.block_missed

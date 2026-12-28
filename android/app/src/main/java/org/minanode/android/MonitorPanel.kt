@@ -198,7 +198,7 @@ private fun SignalChart(title: String, samples: List<ResourceSample>, color: Col
 
 @Composable
 private fun blockColor(status: String): Color = when (status) {
-    "Canonical" -> if (LocalDarkTheme.current) Color(0xFF53D9BC) else Color(0xFF006A50)
+    "Canonical", "MatchingInChain" -> if (LocalDarkTheme.current) Color(0xFF53D9BC) else Color(0xFF006A50)
     "Orphaned", "Discarded", "Missed" -> MaterialTheme.colorScheme.error
     else -> if (LocalDarkTheme.current) Color(0xFFFFD75A) else Color(0xFF805000)
 }

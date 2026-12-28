@@ -54,7 +54,11 @@ object ProductionParser {
             val attempt = attempts.optJSONObject(i) ?: continue
             val slot = attempt.optJSONObject("won_slot") ?: continue
             val times = attempt.optJSONObject("times") ?: JSONObject()
-            val status = attempt.optString("status")
+            // Upstream 0.25 reports an abandoned local attempt whose identical hash is in chain.
+            // This establishes a matching chain observation, not publication by this device.
+            val matching = attempt.optLong("matching_block_confirmations", -1) >= 0
+            val status = if (attempt.optString("status") == "Discarded" && matching)
+                "MatchingInChain" else attempt.optString("status")
             val slotMs = slot.optLong("slot_time", 0) / 1_000_000
             if (status == "Scheduled" && slotMs > System.currentTimeMillis()) upcoming += slotMs to slot.optLong("global_slot")
             val block = attempt.optJSONObject("block") ?: JSONObject()

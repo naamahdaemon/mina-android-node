@@ -20,7 +20,7 @@ data class WidgetPalette(val dark: Boolean) {
     }
 
     fun status(status: String) = when (status) {
-        "Canonical" -> success
+        "Canonical", "MatchingInChain" -> success
         "Orphaned", "Discarded", "Missed" -> error
         else -> warning
     }

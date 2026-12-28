@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/minanode/mina-rust.git",
-  "revision": "5ca5929e4d52d956340b1ba312ce7175fd62a350",
+  "revision": "ce8cea1ff857cf02ed6d134d8bba4ed65234d7ae",
   "toolchain": "1.92.0",
   "target": "aarch64-linux-android",
   "api": 28,
