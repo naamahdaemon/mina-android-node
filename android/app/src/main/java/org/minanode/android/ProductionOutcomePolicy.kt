@@ -43,7 +43,11 @@ object ProductionOutcomePolicy {
             if (old == null && previous.initialized && time < now - CATCHUP_MS) return@forEach
             var watch = if (old != null && old.slot.timeMs == time) old else OutcomeWatch(ProductionSlot(block.slot, time))
             val result = outcome(block)
-            if (result != null) {
+            if (block.status == "MatchingInChain") {
+                // Resolve this opportunity silently: neither a local production nor a KO.
+                // A later actual local/chain outcome is still evaluated independently.
+                watch = watch.copy(sent = watch.sent + ProductionOutcome.NO_RESULT)
+            } else if (result != null) {
                 if (result !in watch.sent || (watch.lastOutcome != null && watch.lastOutcome != result)) {
                     // Seed historical results on first use; remember them without a notification storm.
                     if (previous.initialized && (now - time in 0..CATCHUP_MS || watch.sent.isNotEmpty()))

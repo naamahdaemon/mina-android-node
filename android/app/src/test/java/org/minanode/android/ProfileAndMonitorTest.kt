@@ -110,4 +110,22 @@ class ProfileAndMonitorTest {
         assertEquals(1.0, block.delaySeconds!!, 0.001)
         assertEquals(2000L, block.proofStartMs)
     }
+    @Test fun recognizesMatchingChainObservationWithoutClaimingLocalProduction() {
+        fun parse(extra: String) = ProductionParser.parse("""{"attempts":[{"status":"Discarded",$extra
+          "won_slot":{"global_slot":42,"slot_time":1000000000},"times":{},
+          "block":{"hash":"example","height":90}}]}""").first.single()
+        for (confirmations in listOf(0, 15)) {
+            val block = parse("\"matching_block_confirmations\":$confirmations,")
+            assertEquals("MatchingInChain", block.status)
+            assertNull(ProductionOutcomePolicy.outcome(block))
+            assertFalse(ProducerPowerPolicy.unfinished(block))
+            assertEquals(0, ProductionWidgetPolicy.summary(listOf(block)).total)
+            val reduced = ProductionOutcomePolicy.reduce(OutcomeState(initialized = true), emptyList(),
+                listOf(block), 600_000L, true, 600_000L, 0)
+            assertTrue(reduced.events.isEmpty())
+        }
+        assertEquals("Discarded", parse("").status)
+        assertEquals("Discarded", parse("\"matching_block_confirmations\":null,").status)
+    }
+
 }

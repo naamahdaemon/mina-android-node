@@ -485,4 +485,5 @@
     <string name="widget_mini_time">at %1$s</string>
     <string name="widget_mini_last">%1$s · %2$s</string>
     <string name="widget_mini_last_description">Last observed block %1$s: %2$s</string>
+    <string name="block_matching_in_chain">Matching block in chain</string>
 </resources>

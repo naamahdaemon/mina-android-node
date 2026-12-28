@@ -24,7 +24,7 @@ object ProducerPowerPolicy {
         block.proofStartMs, block.proofEndMs, block.committedMs, block.discardedMs).maxOrNull()
 
     internal fun unfinished(block: ProducedBlock): Boolean = block.status !in
-        setOf("Canonical", "Orphaned", "Discarded", "Missed", "Committed")
+        setOf("Canonical", "MatchingInChain", "Orphaned", "Discarded", "Missed", "Committed")
 
     fun productionProtected(now: Long, blocks: List<ProducedBlock>, timings: PowerTimings = PowerTimings()): Boolean = blocks.any { block ->
         if (discardedBeforeProof(block)) return@any false
