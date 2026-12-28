@@ -117,12 +117,13 @@ class ProfileAndMonitorTest {
         for (confirmations in listOf(0, 15)) {
             val block = parse("\"matching_block_confirmations\":$confirmations,")
             assertEquals("MatchingInChain", block.status)
-            assertNull(ProductionOutcomePolicy.outcome(block))
+            assertEquals(ProductionOutcome.MATCHING_IN_CHAIN, ProductionOutcomePolicy.outcome(block))
             assertFalse(ProducerPowerPolicy.unfinished(block))
-            assertEquals(0, ProductionWidgetPolicy.summary(listOf(block)).total)
+            assertEquals(1, ProductionWidgetPolicy.summary(listOf(block)).matching)
+            assertEquals(0, ProductionWidgetPolicy.summary(listOf(block)).canonical)
             val reduced = ProductionOutcomePolicy.reduce(OutcomeState(initialized = true), emptyList(),
                 listOf(block), 600_000L, true, 600_000L, 0)
-            assertTrue(reduced.events.isEmpty())
+            assertEquals(ProductionOutcome.MATCHING_IN_CHAIN, reduced.events.single().outcome)
         }
         assertEquals("Discarded", parse("").status)
         assertEquals("Discarded", parse("\"matching_block_confirmations\":null,").status)

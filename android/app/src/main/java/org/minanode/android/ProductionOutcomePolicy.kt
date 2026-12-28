@@ -1,6 +1,8 @@
 package org.minanode.android
 
-enum class ProductionOutcome { CANONICAL, ORPHANED, MISSED, DISCARDED, LOST_TIE, NO_RESULT }
+enum class ProductionOutcome { CANONICAL, MATCHING_IN_CHAIN, ORPHANED, MISSED, DISCARDED, LOST_TIE, NO_RESULT;
+    val inChain: Boolean get() = this == CANONICAL || this == MATCHING_IN_CHAIN
+}
 data class OutcomeWatch(val slot: ProductionSlot, val sent: Set<ProductionOutcome> = emptySet(), val progressMs: Long? = null,
     val lastOutcome: ProductionOutcome? = null)
 data class OutcomeState(val initialized: Boolean = false, val watches: List<OutcomeWatch> = emptyList())
@@ -18,6 +20,7 @@ object ProductionOutcomePolicy {
     private fun normalized(value: String) = value.filter { it.isLetter() }.lowercase()
     fun outcome(block: ProducedBlock): ProductionOutcome? = when (normalized(block.status)) {
         "canonical" -> ProductionOutcome.CANONICAL
+        "matchinginchain" -> ProductionOutcome.MATCHING_IN_CHAIN
         "orphaned", "noncanonical" -> ProductionOutcome.ORPHANED
         "missed" -> ProductionOutcome.MISSED
         "losttie" -> ProductionOutcome.LOST_TIE
@@ -43,11 +46,7 @@ object ProductionOutcomePolicy {
             if (old == null && previous.initialized && time < now - CATCHUP_MS) return@forEach
             var watch = if (old != null && old.slot.timeMs == time) old else OutcomeWatch(ProductionSlot(block.slot, time))
             val result = outcome(block)
-            if (block.status == "MatchingInChain") {
-                // Resolve this opportunity silently: neither a local production nor a KO.
-                // A later actual local/chain outcome is still evaluated independently.
-                watch = watch.copy(sent = watch.sent + ProductionOutcome.NO_RESULT)
-            } else if (result != null) {
+            if (result != null) {
                 if (result !in watch.sent || (watch.lastOutcome != null && watch.lastOutcome != result)) {
                     // Seed historical results on first use; remember them without a notification storm.
                     if (previous.initialized && (now - time in 0..CATCHUP_MS || watch.sent.isNotEmpty()))

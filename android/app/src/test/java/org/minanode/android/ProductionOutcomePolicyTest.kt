@@ -26,6 +26,20 @@ class ProductionOutcomePolicyTest {
         assertEquals(first.state, restored)
         assertTrue(run(restored, listOf(block("Canonical"))).events.isEmpty())
     }
+    @Test fun matchingChainResultsReplaceWarningsAndAreDeduplicatedAcrossRestarts() {
+        val warning = run(watching(), listOf(block("Discarded"))).state
+        val matching = run(warning, listOf(block("MatchingInChain")))
+        assertEquals(ProductionOutcome.MATCHING_IN_CHAIN, matching.events.single().outcome)
+        assertTrue(matching.events.single().outcome.inChain)
+        val restored = OutcomeStateCodec.decode(OutcomeStateCodec.encode(matching.state))
+        assertTrue(run(restored, listOf(block("MatchingInChain"))).events.isEmpty())
+        assertTrue(run(restored, emptyList(), now + 600_000L).events.isEmpty())
+        assertTrue(run(OutcomeState(), listOf(block("MatchingInChain"))).events.isEmpty())
+        // Upgrade from 0.25.0 app's silent resolution marker still admits the new positive outcome.
+        val silent = OutcomeState(true, listOf(OutcomeWatch(slot, setOf(ProductionOutcome.NO_RESULT))))
+        assertEquals(ProductionOutcome.MATCHING_IN_CHAIN, run(silent, listOf(block("MatchingInChain"))).events.single().outcome)
+        assertEquals(ProductionOutcome.DISCARDED, run(matching.state, listOf(block("Discarded"))).events.single().outcome)
+    }
     @Test fun classifiedFailuresAndExplicitLostTiesAreRecognized() {
         for ((status, expected) in listOf("Orphaned" to ProductionOutcome.ORPHANED, "NonCanonical" to ProductionOutcome.ORPHANED,
             "Missed" to ProductionOutcome.MISSED, "Discarded" to ProductionOutcome.DISCARDED, "LostTie" to ProductionOutcome.LOST_TIE)) {

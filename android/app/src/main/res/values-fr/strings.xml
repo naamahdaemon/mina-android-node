@@ -428,13 +428,13 @@
     <string name="pw_health_meta">Peers %1$s · Âge du tip %2$s · Libre %3$s GiB</string>
     <string name="pw_trends">5 dernières minutes observées · CPU en part de capacité totale</string>
     <string name="pw_history_count">%1$d dernières tentatives terminées conservées</string>
-    <string name="pw_rate">de blocs canoniques</string>
-    <string name="pw_since">Depuis la dernière tentative canonique conservée : %1$s · #%2$s</string>
+    <string name="pw_rate">blocs dans la chaîne · locaux + identiques</string>
+    <string name="pw_since">Depuis le dernier bloc conservé dans la chaîne : %1$s · #%2$s</string>
     <string name="pw_chart_description">Timings mesurés : %1$s</string>
     <string name="pw_trend_description">Tendance %1$s sur les mesures observées</string>
-    <string name="outcome_channel_canonical">Blocs canoniques produits</string>
+    <string name="outcome_channel_canonical">Blocs observés dans la chaîne</string>
     <string name="outcome_channel_other">Production non aboutie et résultats non confirmés</string>
-    <string name="outcome_help">Les résultats utilisent deux canaux de notification Android distincts : blocs canoniques et autres résultats. Vous pouvez désactiver chaque canal dans les réglages de notification Android. Les alertes ne sont pas répétées au redémarrage. Un slot sans conclusion est vérifié après le délai configuré dans l’application, avec un délai supplémentaire pour un travail en cours ; les résultats ne sont observés que lorsque le nœud fonctionne et que son API est disponible.</string>
+    <string name="outcome_help">Deux canaux Android pour les résultats : blocs dans la chaîne (canoniques locaux ou identiques) et problèmes / résultats non confirmés. Chaque type se règle dans l’application. Identique désigne la même clé de validateur et le même hash, sans attribuer la publication à cet appareil. Les alertes ne sont pas répétées au redémarrage. Les résultats sont observés lorsque le nœud fonctionne et que son API est disponible.</string>
     <string name="outcome_title_canonical">Mina · Bloc canonique observé</string>
     <string name="outcome_title_other">Mina · Production non aboutie</string>
     <string name="outcome_title_unknown">Mina · Résultat non confirmé</string>
@@ -486,4 +486,10 @@
     <string name="widget_mini_last">%1$s · %2$s</string>
     <string name="widget_mini_last_description">Dernier bloc observé %1$s : %2$s</string>
     <string name="block_matching_in_chain">Bloc identique dans la chaîne</string>
+    <string name="pw_local_canonical">Local canonique</string>
+    <string name="pw_matching">Identique</string>
+    <string name="pw_chain_accessibility">%1$d tentatives sur %2$d dans la chaîne : %3$d locales canoniques, %4$d identiques</string>
+    <string name="ns_matching">Bloc identique dans la chaîne</string>
+    <string name="outcome_title_matching">Mina · Bloc identique dans la chaîne</string>
+    <string name="outcome_matching">Un bloc identique est dans la chaîne. Sa publication par cet appareil n’est pas établie.</string>
 </resources>

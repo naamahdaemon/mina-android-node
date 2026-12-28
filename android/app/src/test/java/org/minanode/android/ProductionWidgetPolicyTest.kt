@@ -28,6 +28,21 @@ class ProductionWidgetPolicyTest {
         assertEquals(20, ProductionWidgetPolicy.summary((1L..30L).map { block(it) }).total)
         assertNull(ProductionWidgetPolicy.summary(emptyList()).canonicalPercent)
     }
+    @Test fun matchingBlocksAreIncludedInLatestTwentyButNeverCountAsLocalProduction() {
+        val blocks = (1L..25L).map { block(it, if (it <= 5) "Canonical" else "MatchingInChain") } +
+            listOf(block(26, "ProofCreatePending"), block(27, "Scheduled"))
+        val summary = ProductionWidgetPolicy.summary(blocks)
+        assertEquals(20, summary.total)
+        assertEquals(20, summary.matching)
+        assertEquals(0, summary.canonical)
+        assertEquals(100, summary.inChainPercent)
+        assertEquals(0, summary.canonicalPercent)
+        val mixed = ProductionWidgetPolicy.summary(listOf(block(1), block(2, "MatchingInChain"),
+            block(3, "Discarded"), block(4, "Orphaned"), block(5, "Missed"), block(2, "MatchingInChain")))
+        assertEquals(WidgetProductionSummary(1, 1, 1, 1, 1), mixed)
+        assertEquals(40, mixed.inChainPercent)
+        assertNull(ProductionWidgetPolicy.summary(emptyList()).inChainPercent)
+    }
     @Test fun partialTimingsAreNotInventedOrRoundedIntoZero() {
         val b = block(1, prep = 130.0)
         assertEquals(listOf(0.13, null, null), ProductionWidgetPolicy.timings(b))

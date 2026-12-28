@@ -6,6 +6,7 @@ data class WidgetPalette(val dark: Boolean) {
     val secondary = if (dark) 0xFFC8C1D5.toInt() else 0xFF62596E.toInt()
     val accent = if (dark) 0xFFBBAAFF.toInt() else 0xFF6045A5.toInt()
     val success = if (dark) 0xFF53D9BC.toInt() else 0xFF006B58.toInt()
+    val matching = if (dark) 0xFF66CFCB.toInt() else 0xFF00777B.toInt()
     val warning = if (dark) 0xFFFFD75A.toInt() else 0xFF765700.toInt()
     val error = if (dark) 0xFFFFB4AB.toInt() else 0xFFA52424.toInt()
     val divider = if (dark) 0xFF393544.toInt() else 0xFFD8D0E3.toInt()
@@ -20,7 +21,8 @@ data class WidgetPalette(val dark: Boolean) {
     }
 
     fun status(status: String) = when (status) {
-        "Canonical", "MatchingInChain" -> success
+        "Canonical" -> success
+        "MatchingInChain" -> matching
         "Orphaned", "Discarded", "Missed" -> error
         else -> warning
     }
@@ -29,6 +31,7 @@ data class WidgetPalette(val dark: Boolean) {
         0xFFF2EDF8.toInt(), 0xFFDDD8E7.toInt() -> text
         0xFFBBAAFF.toInt(), 0xFFC9BBFF.toInt() -> accent
         0xFF53D9BC.toInt() -> success
+        0xFF66CFCB.toInt() -> matching
         0xFFFFD75A.toInt() -> warning
         0xFFFFB4AB.toInt() -> error
         0xFF393544.toInt() -> divider

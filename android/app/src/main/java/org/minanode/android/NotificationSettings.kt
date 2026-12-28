@@ -30,7 +30,8 @@ fun NotificationSettings(enabled: Boolean, leadSeconds: Int, reminderSeconds: In
     val reminderValid = !remindersOn || (lead != null && reminder != null && reminder in 1 until lead)
     val delay = delayInput.toIntOrNull()?.takeIf { it in 0..1440 }
     val labels = mapOf(NodeNotification.UPCOMING to R.string.ns_upcoming, NodeNotification.REMINDERS to R.string.ns_reminders,
-        NodeNotification.CANONICAL to R.string.ns_canonical, NodeNotification.ORPHANED to R.string.ns_orphaned,
+        NodeNotification.CANONICAL to R.string.ns_canonical, NodeNotification.MATCHING_IN_CHAIN to R.string.ns_matching,
+        NodeNotification.ORPHANED to R.string.ns_orphaned,
         NodeNotification.MISSED to R.string.ns_missed, NodeNotification.DISCARDED to R.string.ns_discarded,
         NodeNotification.LOST_TIE to R.string.ns_lost_tie, NodeNotification.NO_RESULT to R.string.ns_no_result)
     Card(Modifier.fillMaxWidth()) {
