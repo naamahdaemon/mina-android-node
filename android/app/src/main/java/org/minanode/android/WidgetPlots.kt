@@ -61,7 +61,7 @@ object WidgetPlots {
         val canvas = Canvas(bitmap)
         var x = 0f
         if (summary.total == 0) canvas.drawColor(palette.divider)
-        listOf(summary.canonical to palette.success, summary.orphaned to palette.accent,
+        listOf(summary.canonical to palette.success, summary.matching to palette.matching, summary.orphaned to palette.accent,
             summary.discarded to palette.error, summary.missed to palette.warning).forEach { (n,c) ->
             val width = if (summary.total > 0) 640f * n / summary.total else 0f
             canvas.drawRect(x, 0f, x + width, 20f, paint(c)); x += width

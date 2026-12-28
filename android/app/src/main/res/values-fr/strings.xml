@@ -428,8 +428,8 @@
     <string name="pw_health_meta">Peers %1$s · Âge du tip %2$s · Libre %3$s GiB</string>
     <string name="pw_trends">5 dernières minutes observées · CPU en part de capacité totale</string>
     <string name="pw_history_count">%1$d dernières tentatives terminées conservées</string>
-    <string name="pw_rate">de blocs canoniques</string>
-    <string name="pw_since">Depuis la dernière tentative canonique conservée : %1$s · #%2$s</string>
+    <string name="pw_rate">blocs dans la chaîne · locaux + identiques</string>
+    <string name="pw_since">Depuis le dernier bloc conservé dans la chaîne : %1$s · #%2$s</string>
     <string name="pw_chart_description">Timings mesurés : %1$s</string>
     <string name="pw_trend_description">Tendance %1$s sur les mesures observées</string>
     <string name="outcome_channel_canonical">Blocs canoniques produits</string>
@@ -486,4 +486,7 @@
     <string name="widget_mini_last">%1$s · %2$s</string>
     <string name="widget_mini_last_description">Dernier bloc observé %1$s : %2$s</string>
     <string name="block_matching_in_chain">Bloc identique dans la chaîne</string>
+    <string name="pw_local_canonical">Local canonique</string>
+    <string name="pw_matching">Identique</string>
+    <string name="pw_chain_accessibility">%1$d tentatives sur %2$d dans la chaîne : %3$d locales canoniques, %4$d identiques</string>
 </resources>

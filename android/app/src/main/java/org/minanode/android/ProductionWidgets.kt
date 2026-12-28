@@ -145,12 +145,12 @@ object ProductionWidgets {
             else -> {
                 val summary = ProductionWidgetPolicy.summary(blocks)
                 view.setTextViewText(R.id.pw_history_count, context.getString(R.string.pw_history_count, summary.total))
-                view.setTextViewText(R.id.pw_percentage, summary.canonicalPercent?.let { "$it %" } ?: "—")
-                listOf(R.id.pw_count_canonical to summary.canonical, R.id.pw_count_orphaned to summary.orphaned,
+                view.setTextViewText(R.id.pw_percentage, summary.inChainPercent?.let { "$it %" } ?: "—")
+                listOf(R.id.pw_count_canonical to summary.canonical, R.id.pw_count_matching to summary.matching, R.id.pw_count_orphaned to summary.orphaned,
                     R.id.pw_count_discarded to summary.discarded, R.id.pw_count_missed to summary.missed).forEach { (id,n) -> view.setTextViewText(id, n.toString()) }
                 view.setImageViewBitmap(R.id.pw_plot, WidgetPlots.summary(summary, palette))
-                view.setContentDescription(R.id.pw_plot, "${summary.canonical}/${summary.total}")
-                val canonical = ProductionWidgetPolicy.recent(blocks, 500).firstOrNull { it.status == "Canonical" }
+                view.setContentDescription(R.id.pw_plot, context.getString(R.string.pw_chain_accessibility, summary.inChain, summary.total, summary.canonical, summary.matching))
+                val canonical = ProductionWidgetPolicy.recent(blocks, 500).firstOrNull { it.status in setOf("Canonical", "MatchingInChain") }
                 val time = canonical?.slotTimeMs ?: canonical?.producedMs
                 view.setTextViewText(R.id.pw_since, if (canonical != null && time != null && now >= time)
                     context.getString(R.string.pw_since, DisplayTime.compactDuration((now - time) / 1000), canonical.height?.toString() ?: "—") else "—")

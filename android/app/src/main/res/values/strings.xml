@@ -428,8 +428,8 @@
     <string name="pw_health_meta">Peers %1$s · Tip age %2$s · Free %3$s GiB</string>
     <string name="pw_trends">Last 5 observed minutes · CPU as share of total capacity</string>
     <string name="pw_history_count">%1$d last retained completed attempts</string>
-    <string name="pw_rate">canonical blocks</string>
-    <string name="pw_since">Since last retained canonical attempt: %1$s · #%2$s</string>
+    <string name="pw_rate">blocks in chain · local + matching</string>
+    <string name="pw_since">Since last retained block in chain: %1$s · #%2$s</string>
     <string name="pw_chart_description">Measured timings: %1$s</string>
     <string name="pw_trend_description">%1$s trend over observed samples</string>
     <string name="outcome_channel_canonical">Canonical blocks produced</string>
@@ -486,4 +486,7 @@
     <string name="widget_mini_last">%1$s · %2$s</string>
     <string name="widget_mini_last_description">Last observed block %1$s: %2$s</string>
     <string name="block_matching_in_chain">Matching block in chain</string>
+    <string name="pw_local_canonical">Local canonical</string>
+    <string name="pw_matching">Matching</string>
+    <string name="pw_chain_accessibility">%1$d of %2$d attempts in chain: %3$d local canonical, %4$d matching</string>
 </resources>

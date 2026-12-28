@@ -119,7 +119,8 @@ class ProfileAndMonitorTest {
             assertEquals("MatchingInChain", block.status)
             assertNull(ProductionOutcomePolicy.outcome(block))
             assertFalse(ProducerPowerPolicy.unfinished(block))
-            assertEquals(0, ProductionWidgetPolicy.summary(listOf(block)).total)
+            assertEquals(1, ProductionWidgetPolicy.summary(listOf(block)).matching)
+            assertEquals(0, ProductionWidgetPolicy.summary(listOf(block)).canonical)
             val reduced = ProductionOutcomePolicy.reduce(OutcomeState(initialized = true), emptyList(),
                 listOf(block), 600_000L, true, 600_000L, 0)
             assertTrue(reduced.events.isEmpty())
