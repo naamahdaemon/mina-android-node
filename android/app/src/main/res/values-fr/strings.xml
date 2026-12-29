@@ -492,4 +492,10 @@
     <string name="ns_matching">Bloc identique dans la chaîne</string>
     <string name="outcome_title_matching">Mina · Bloc identique dans la chaîne</string>
     <string name="outcome_matching">Un bloc identique est dans la chaîne. Sa publication par cet appareil n’est pas établie.</string>
+    <string name="pw_transactions_name">Mina · Transactions des blocs</string>
+    <string name="pw_transactions_title">Transactions par bloc</string>
+    <string name="pw_transactions_legend">Paiements + délégations · zkApps</string>
+    <string name="pw_transactions_help">Hauteur (s = slot sans bloc). — inconnu ; 0 = bloc vide.</string>
+    <string name="pw_transactions_description">Transactions des cinq dernières tentatives locales, réparties entre paiements/délégations et zkApps. Toucher pour ouvrir le suivi.</string>
+    <string name="pw_transactions_chart_description">Nombre de transactions par bloc : %1$s</string>
 </resources>

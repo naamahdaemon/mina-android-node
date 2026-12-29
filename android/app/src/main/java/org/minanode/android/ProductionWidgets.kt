@@ -13,12 +13,13 @@ import java.util.Locale
 
 class AttemptsNodeWidget : NodeWidgetProvider()
 class TimingsNodeWidget : NodeWidgetProvider()
+class TransactionsNodeWidget : NodeWidgetProvider()
 class LatestBlockNodeWidget : NodeWidgetProvider()
 class HealthNodeWidget : NodeWidgetProvider()
 class ProductionSummaryNodeWidget : NodeWidgetProvider()
 
 object ProductionWidgets {
-    val providers = listOf(AttemptsNodeWidget::class.java, TimingsNodeWidget::class.java, LatestBlockNodeWidget::class.java,
+    val providers = listOf(AttemptsNodeWidget::class.java, TimingsNodeWidget::class.java, TransactionsNodeWidget::class.java, LatestBlockNodeWidget::class.java,
         HealthNodeWidget::class.java, ProductionSummaryNodeWidget::class.java)
     private val rows = listOf(R.id.pw_block_0, R.id.pw_block_1, R.id.pw_block_2, R.id.pw_block_3, R.id.pw_block_4)
     private val states = listOf(R.id.pw_state_0, R.id.pw_state_1, R.id.pw_state_2, R.id.pw_state_3, R.id.pw_state_4)
@@ -40,6 +41,7 @@ object ProductionWidgets {
         val layout = when (provider) {
             AttemptsNodeWidget::class.java -> R.layout.widget_production_attempts
             TimingsNodeWidget::class.java -> R.layout.widget_production_timings
+            TransactionsNodeWidget::class.java -> R.layout.widget_production_transactions
             LatestBlockNodeWidget::class.java -> R.layout.widget_production_last
             HealthNodeWidget::class.java -> R.layout.widget_production_health
             else -> R.layout.widget_production_summary
@@ -91,6 +93,29 @@ object ProductionWidgets {
                 view.setContentDescription(R.id.pw_plot, context.getString(R.string.pw_chart_description,
                     recent.joinToString("; ") { "${it.height ?: "s${it.slot}"}: ${number(context, ProductionWidgetPolicy.total(it))}" }))
                 if (recent.isEmpty()) message = context.getString(R.string.pw_empty)
+            }
+            TransactionsNodeWidget::class.java -> {
+                val columns = WidgetTransactionChart.columns(blocks)
+                val maximum = WidgetTransactionChart.maximum(columns)
+                val hasCounts = columns.any { it.total != null }
+                val integers = java.text.NumberFormat.getIntegerInstance(context.resources.configuration.locales[0])
+                view.setTextViewText(R.id.pw_legend, context.getString(R.string.pw_transactions_legend))
+                listOf(R.id.pw_timing_axis_max, R.id.pw_timing_axis_mid, R.id.pw_timing_axis_zero).forEachIndexed { index, id ->
+                    view.setTextViewText(id, if (hasCounts) integers.format(maximum * (2 - index) / 2) else "—")
+                }
+                columns.forEachIndexed { index, column ->
+                    val block = column.block
+                    view.setViewVisibility(timingCells[index], if (block == null) View.INVISIBLE else View.VISIBLE)
+                    view.setTextViewText(timingLabels[index], block?.height?.toString() ?: block?.let { "s${it.slot}" } ?: "")
+                    view.setTextColor(timingLabels[index], block?.let { palette.status(it.status) } ?: palette.secondary)
+                    view.setTextViewText(timingTotals[index], column.total?.let { integers.format(it) } ?: "—")
+                }
+                view.setImageViewBitmap(R.id.pw_plot, WidgetPlots.transactions(context, columns))
+                view.setContentDescription(R.id.pw_plot, context.getString(R.string.pw_transactions_chart_description,
+                    columns.filter { it.block != null }.joinToString("; ") {
+                        "${it.block?.height ?: "s${it.block?.slot}"}: ${it.total?.let { count -> integers.format(count) } ?: "—"}"
+                    }))
+                if (columns.all { it.block == null }) message = context.getString(R.string.pw_empty)
             }
             LatestBlockNodeWidget::class.java -> {
                 val b = ProductionWidgetPolicy.recent(blocks, 1).firstOrNull()
