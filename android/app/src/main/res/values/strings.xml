@@ -492,4 +492,10 @@
     <string name="ns_matching">Matching block in chain</string>
     <string name="outcome_title_matching">Mina · Matching block in chain</string>
     <string name="outcome_matching">An identical block is in the chain. Publication by this device is not established.</string>
+    <string name="pw_transactions_name">Mina · Block transactions</string>
+    <string name="pw_transactions_title">Transactions per block</string>
+    <string name="pw_transactions_legend">Payments + delegations · zkApps</string>
+    <string name="pw_transactions_help">Height (s = slot without a block). — unknown; 0 = empty block.</string>
+    <string name="pw_transactions_description">Transactions in the last five local attempts, split into payments/delegations and zkApps. Tap to open monitoring.</string>
+    <string name="pw_transactions_chart_description">Transaction counts by block: %1$s</string>
 </resources>

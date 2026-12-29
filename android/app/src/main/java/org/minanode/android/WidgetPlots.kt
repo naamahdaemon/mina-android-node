@@ -9,12 +9,16 @@ import org.json.JSONArray
 /** Small bounded bitmaps stay below RemoteViews IPC limits even with multiple widgets installed. */
 object WidgetPlots {
     private fun paint(color: Int, size: Float = 16f) = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color; textSize = size }
-    fun timings(context: Context, columns: List<WidgetTimingColumn>): Bitmap {
+    fun timings(context: Context, columns: List<WidgetTimingColumn>): Bitmap =
+        stacked(context, columns.map { it.values }, WidgetTimingChart.maximum(columns))
+    fun transactions(context: Context, columns: List<WidgetTransactionColumn>): Bitmap =
+        stacked(context, columns.map { it.values }, WidgetTransactionChart.maximum(columns).toDouble())
+    private fun stacked(context: Context, columns: List<List<Double?>>, maximum: Double): Bitmap {
         val palette = WidgetAppearance.palette(context)
         val colors = listOf(palette.warning, palette.success, palette.accent)
         val bitmap = Bitmap.createBitmap(640, 180, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val max = WidgetTimingChart.maximum(columns)
+        val max = maximum
         // Only geometry goes into the stretched bitmap. Axis text is rendered natively.
         for (i in 0..2) {
             val y = 176f - i * 86f
@@ -23,7 +27,7 @@ object WidgetPlots {
         columns.forEachIndexed { index, column ->
             val x = (index + 0.5f) * (640f / WidgetTimingChart.COLUMN_COUNT)
             var y = 176f
-            column.values.forEachIndexed { j, v -> if (v != null) {
+            column.forEachIndexed { j, v -> if (v != null) {
                 val h = (v / max * 172).toFloat()
                 canvas.drawRect(x - 25, y - h, x + 25, y, paint(colors[j])); y -= h
             } }

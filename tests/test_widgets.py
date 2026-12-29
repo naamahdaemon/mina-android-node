@@ -8,7 +8,7 @@ A = '{http://schemas.android.com/apk/res/android}'
 
 
 class WidgetResourcesTest(unittest.TestCase):
-    variants = ('attempts', 'timings', 'last', 'health', 'summary')
+    variants = ('attempts', 'timings', 'transactions', 'last', 'health', 'summary')
 
     def test_mini_panorama_requests_two_by_one_and_can_resize_in_both_directions(self):
         provider = ET.parse(RES / 'xml/widget_node_mini.xml').getroot()
